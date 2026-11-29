@@ -38,7 +38,7 @@
 	</Selecter>
 </template>
 <script setup lang = 'ts'>
-	import { reactive, computed } from 'vue';
+	import { reactive, computed, watch, onBeforeUnmount } from 'vue';
 	import lodash from 'lodash';
 	
 	import mainGame from '@/script/game';
@@ -46,6 +46,10 @@
 
 	import Selecter from './selecter.vue';
 	import Client_Card from '@/pages/duel/scene/client_card';
+	import { LOCATION } from '@/pages/duel/ygo-protocol/network';
+	import Axis from '@/pages/duel/scene/axis';
+	import Plaid from '@/pages/duel/scene/plaid';
+	import { duel } from '@/pages/duel/scene/scene';
 
 	const props = defineProps<{
 		cards : Array<Client_Card>;
@@ -58,7 +62,31 @@
 		input : '',
 		show : false,
 		count : props.cards.map(_ => 0) as Array<number>,
-		ct : computed(() : number => lodash.sum(page.count))
+		ct : computed(() : number => lodash.sum(page.count)),
+		targets : computed(() : Array<Plaid | Client_Card> => {
+			const cards : Array<Client_Card> = props.cards.filter((_, index : number) : boolean => page.count[index] > 0);
+			const places : Array<number> = cards.map((card : Client_Card) : number => {
+				if (!(card.location & LOCATION.ONFIELD) || (card.location & LOCATION.OVERLAY))
+					return 0;
+				const axis : Axis | undefined = Axis.get(card.location | (card.seq << 16))?.[card.owner];
+				return axis ? Plaid.get.data(axis.x, axis.y, Plaid.chk()) : 0;
+			});
+			return [
+				...duel.get.plaids().filter((plaid : Plaid) : boolean => !!plaid.data && places.includes(plaid.data)),
+				...cards.filter((card : Client_Card) : boolean => card.location === LOCATION.HAND)
+			];
+		})
+	});
+
+	watch(() : Array<Plaid | Client_Card> => page.targets, async (n : Array<Plaid | Client_Card>, o : Array<Plaid | Client_Card>) : Promise<void> => {
+		await Promise.all([
+			...n.filter((target : Plaid | Client_Card) : boolean => !o.includes(target)),
+			...o.filter((target : Plaid | Client_Card) : boolean => !n.includes(target))
+		].map((target : Plaid | Client_Card) : Promise<void> => target.set.selected()));
+	}, { flush : 'sync' });
+
+	onBeforeUnmount(async () : Promise<void> => {
+		await Promise.all(page.targets.map((target : Plaid | Client_Card) : Promise<void> => target.set.selected()));
 	});
 
 	const emit = defineEmits<{
