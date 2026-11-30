@@ -2237,7 +2237,7 @@ class Protocol {
 				return;
 			const card = this.get.card(tp, loc, seq);
 			if (card) {
-				card.set.counter(type, ct, false);
+				card.set.counter(type, - ct, true);
 				await Promise.all([
 					voice.play.sound_effect(KEYS.SOUND_EFFECT_REMOVECOUNTER),
 					card.update()

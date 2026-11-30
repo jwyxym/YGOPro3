@@ -181,9 +181,9 @@
 				if (v > 0)
 					page.card.hint.push(mainGame.get.desc(i));
 			});
-			n.counter.forEach((i, v) => {
-				if (v > 0)
-					page.card.hint.push(`${mainGame.get.strings.counter(i)} : ${v}`);
+			n.counter.forEach((count : number, type : number) : void => {
+				if (count > 0)
+					page.card.hint.push(`${mainGame.get.strings.counter(type)} : ${count}`);
 			});
 			if (n.type & TYPE.MONSTER) {
 				page.card.attribute = mainGame.get.strings.attribute(n.attribute);

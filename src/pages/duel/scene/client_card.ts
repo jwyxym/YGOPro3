@@ -332,9 +332,8 @@ class Client_Card {
 		},
 		counter : (ctype : number, ccount : number, add : boolean = true) : Client_Card => {
 			this.need_change.counter = true;
-			const ct = this.counter.get(ctype);
-			ct ? this.counter.set(ctype, add ? ct + ccount : ct)
-				: this.counter.set(ctype, Math.max(0, ccount));
+			const ct : number = this.counter.get(ctype) ?? 0;
+			this.counter.set(ctype, Math.max(0, add ? ct + ccount : ccount));
 			return this;
 		},
 		activate : (flag : number, index : number, desc ?: number, chk : boolean = false) : Client_Card => {
