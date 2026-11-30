@@ -25,7 +25,7 @@
 	<h3>开发环境</h3>
 	<ul>
 		<li>Node.js v22</li>
-		<li>Rust 1.95.0</li>
+		<li>Rust 1.99.0</li>
 		<li>.Net 10（Windbot开发）</li>
 		<li>Java 21（Android开发）</li>
 		<li>NDK 27（Android开发）</li>
