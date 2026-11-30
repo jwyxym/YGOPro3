@@ -255,8 +255,9 @@ class Game {
 			const code = (data >> 4) & this.max_card_id;
 			const offset = data & 0xf;
 			const card =  mainGame.get.card(code);
-			return card === this.unknown ? this.get.text(I18N_KEYS.UNKNOW)
-				: this.replace(card.hint[offset], replace);
+			const hint = card.hint[offset];
+			return card === this.unknown || !hint ? this.get.text(I18N_KEYS.UNKNOW)
+				: this.replace(hint, replace);
 		},
 		location : (loc : number) : string => {
 			const locs = new Map([
