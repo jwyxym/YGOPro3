@@ -1202,6 +1202,7 @@ class Protocol {
 			connect.duel.select.group.show = true;
 		}],
 		[MSG.SELECT_CHAIN, async (msg : Msg, send : (msg : Msg) => Promise<void>) => {
+			duel.clear.activate();
 			msg.index ++;
 			const count = msg.read.uint8() ?? 0;
 			const specount = msg.read.uint8() ?? 0;
@@ -1237,10 +1238,14 @@ class Protocol {
 					cancelable = cancelable && !forced;
 				}
 			}
-			const resp = () => send(new Msg()
-				.write.uint8(CTOS.RESPONSE)
-				.write.uint32(- 1)
-			);
+			const resp = async (i : number = - 1) : Promise<void> => {
+				codes.forEach(([card]) => card.clear.activate());
+				duel.clear.activate();
+				await send(new Msg()
+					.write.uint8(CTOS.RESPONSE)
+					.write.uint32(i)
+				);
+			};
 			if(!select_trigger
 				&& (!connect.duel.chaining || ((count == 0 || specount == 0) && connect.duel.chaining !== 3))
 				&& (count == 0 || connect.duel.chaining !== 1)
@@ -1273,13 +1278,7 @@ class Protocol {
 							: connect.duel.select.cards.show = true;
 					}
 				};
-				connect.response = async (i : number) => {
-					await send(
-						new Msg()
-							.write.uint8(CTOS.RESPONSE)
-							.write.uint32(i)
-					);
-				};
+				connect.response = resp;
 				connect.duel.select.cards.confirm = async (i ?: Client_Card) => {
 					connect.duel.select.cards.show = false;
 					if (i)
