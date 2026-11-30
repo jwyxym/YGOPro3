@@ -3,7 +3,7 @@
 	<foreground>
 		<inset
 			android:drawable="@mipmap/ic_launcher_foreground"
-			android:inset="20dp" />
+			android:inset="14dp" />
 	</foreground>
-	<background android:drawable="@mipmap/ic_launcher_foreground" />
+	<background android:drawable="@android:color/transparent" />
 </adaptive-icon>
