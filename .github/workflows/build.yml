@@ -35,7 +35,16 @@ jobs:
           git remote add gitcode git@gitcode.com:jwyxym/YGOPro3.git
           git fetch gitcode
           git checkout -b gitcode-main gitcode/main
-          git merge origin/main
+          if ! git merge --no-commit --no-ff origin/main; then
+            conflicts=$(git diff --name-only --diff-filter=U)
+            if [ "$conflicts" != "readme.md" ]; then
+              exit 1
+            fi
+          fi
+          if git rev-parse -q --verify MERGE_HEAD > /dev/null; then
+            git restore --source=HEAD --staged --worktree -- readme.md
+            git commit --no-edit
+          fi
           git push gitcode gitcode-main:main
 
   prepare-build-tools:
