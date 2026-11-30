@@ -61,7 +61,8 @@
 
 	const input = useTemplateRef('input');
 	let lock : boolean = false;
-	const options = Array.from(mainGame.servers).map(([k, v]) => ({ label : v, value : k }));
+	const options = Array.from(mainGame.servers)
+		.map(([value, label]) => ({ label, value }));
 
 	const server = reactive({
 		name : mainGame.get.system(KEYS.SETTING_SERVER_PLAYER_NAME) as string,

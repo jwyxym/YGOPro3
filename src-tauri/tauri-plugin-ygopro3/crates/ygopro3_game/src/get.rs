@@ -119,7 +119,7 @@ pub async fn system () -> Result<SystemReadGuard, Error> {
 pub async fn server () -> Result<Vec<(String, String)>, Error> {
 	let game: &RwLock<Game> = GAME.get().ok_or(anyhow!(""))?;
 	let game: RwLockReadGuard<'_, Game> = game.read();
-	let mut servers: BTreeMap<String, String> = BTreeMap::new();
+	let mut servers: IndexMap<String, String> = IndexMap::new();
 	game.pack
 		.values()
 		.filter(|pack: &&GamePack| pack.on)
