@@ -13,7 +13,7 @@ concurrency:
 jobs:
   push-to-bucket:
     name: Push all artifacts
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
         uses: robinraju/release-downloader@v1.10
@@ -38,7 +38,7 @@ jobs:
           file_path: "./build/*"
 
   update-version:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     needs: push-to-bucket
     steps:
       - uses: actions/checkout@v4
