@@ -139,9 +139,10 @@
 		height : number;
 		width : number;
 		desc ?: Array<string>;
+		revision ?: number;
 	}>();
 
-	watch(() => props.modelValue, (n) => {
+	watch(() => [props.modelValue, props.revision] as const, ([n]) => {
 		page.card = {
 			orgin : '',
 			pic : mainGame.back.pic,
@@ -162,6 +163,7 @@
 		page.show = false;
 		page.show_hint = false;
 		if (n instanceof Client_Card) {
+			n.info_dirty = false;
 			if (!n.id)
 				return;
 			const [card, orgin] = !n.alias || Math.abs(n.alias - n.id) <= 20 ? [mainGame.get.card(n.id), undefined]

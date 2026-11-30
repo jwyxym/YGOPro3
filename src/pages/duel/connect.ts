@@ -131,6 +131,7 @@ class Player {
 class Duel {
 	is_first = false;
 	card : undefined | Client_Card | Card | string | number = undefined;
+	card_info_version = 0;
 	cards : Array<Client_Card> = [];
 	player : [Player, Player] = reactive([new Player(), new Player()]);
 	chain : Array<Client_Card> = [];

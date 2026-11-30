@@ -37,6 +37,7 @@
 			/>
 			<Card_info
 				v-model = 'connect.duel.card'
+				:revision = 'connect.duel.card_info_version'
 				:width = 'card_info.width'
 				:height = 'card_info.height'
 				v-if = 'connect.state > 1 && connect.duel.card'

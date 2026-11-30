@@ -46,6 +46,7 @@ class Client_Card {
 	activatable : Map<number, Array<{ desc ?: number; index : number; }>>;
 	desc : Map<number, number>;
 	hint_msg : string;
+	info_dirty = false;
 	need_change = {
 		type : false,
 		activate : false,
@@ -264,6 +265,7 @@ class Client_Card {
 				this.is_public = false;
 			this.need_change.loc = this.need_change.loc || this.location !== location;
 			this.need_change.type = this.need_change.type || this.location !== location;
+			this.info_dirty ||= this.location !== location;
 			this.location = location;
 			return this;
 		},
@@ -276,43 +278,52 @@ class Client_Card {
 		id : (id : number) : Client_Card => {
 			if (!id)
 				return this.clear.self();
+			this.info_dirty ||= this.id !== id;
 			this.id = id;
 			return this;
 		},
 		alias : (alias : number) : Client_Card => {
+			this.info_dirty ||= this.alias !== alias;
 			this.alias = alias;
 			return this;
 		},
 		atk : (atk : number) : Client_Card => {
+			this.info_dirty ||= this.atk !== atk;
 			this.atk = atk;
 			return this;
 		},
 		def : (def : number) : Client_Card => {
+			this.info_dirty ||= this.def !== def;
 			this.def = def;
 			return this;
 		},
 		type : (type : number) : Client_Card => {
 			this.need_change.type = this.need_change.type || this.type !== type;
+			this.info_dirty ||= this.type !== type;
 			this.type = type;
 			return this;
 		},
 		level : (level : number) : Client_Card => {
 			this.need_change.type = this.need_change.type || this.level !== level;
+			this.info_dirty ||= this.level !== level;
 			this.level = level;
 			return this;
 		},
 		rank : (rank : number) : Client_Card => {
 			this.need_change.type = this.need_change.type || this.rank !== rank;
+			this.info_dirty ||= this.rank !== rank;
 			this.rank = rank;
 			return this;
 		},
 		scale : (scale : number) : Client_Card => {
 			this.need_change.type = this.need_change.type || this.scale !== scale;
+			this.info_dirty ||= this.scale !== scale;
 			this.scale = scale;
 			return this;
 		},
 		link : (link : number) : Client_Card => {
 			this.need_change.type = this.need_change.type || this.link !== link;
+			this.info_dirty ||= this.link !== link;
 			this.link = link;
 			return this;
 		},
@@ -323,17 +334,32 @@ class Client_Card {
 			return this;
 		},
 		attribute : (attribute : number) : Client_Card => {
+			this.info_dirty ||= this.attribute !== attribute;
 			this.attribute = attribute;
 			return this;
 		},
 		race : (race : number) : Client_Card => {
+			this.info_dirty ||= this.race !== race;
 			this.race = race;
 			return this;
 		},
 		counter : (ctype : number, ccount : number, add : boolean = true) : Client_Card => {
 			this.need_change.counter = true;
 			const ct : number = this.counter.get(ctype) ?? 0;
-			this.counter.set(ctype, Math.max(0, add ? ct + ccount : ccount));
+			const next = Math.max(0, add ? ct + ccount : ccount);
+			this.info_dirty ||= ct !== next;
+			this.counter.set(ctype, next);
+			return this;
+		},
+		desc : (key : number, count : number) : Client_Card => {
+			const next = Math.max(0, count);
+			this.info_dirty ||= (this.desc.get(key) ?? 0) !== next;
+			next > 0 ? this.desc.set(key, next) : this.desc.delete(key);
+			return this;
+		},
+		hint_msg : (message : string) : Client_Card => {
+			this.info_dirty ||= this.hint_msg !== message;
+			this.hint_msg = message;
 			return this;
 		},
 		activate : (flag : number, index : number, desc ?: number, chk : boolean = false) : Client_Card => {
@@ -736,6 +762,8 @@ class Client_Card {
 
 	clear = {
 		self : () : Client_Card => {
+			this.info_dirty ||= !!(this.id || this.alias || this.type || this.level || this.rank
+				|| this.link || this.attribute || this.race || this.atk || this.def || this.scale);
 			this.id = 0;
 			this.is_public = false;
 			this.card = undefined;
@@ -781,6 +809,7 @@ class Client_Card {
 		},
 		counter : () : Client_Card => {
 			this.need_change.counter = true;
+			this.info_dirty ||= Array.from(this.counter.values()).some(count => count > 0);
 			this.counter.clear();
 			return this;
 		},

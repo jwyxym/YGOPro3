@@ -351,6 +351,11 @@ class Protocol {
 					extend.get(protocol)?.(msg.to_end())
 				]);
 			}
+			const card = toRaw(connect.duel.card);
+			if (card instanceof Client_Card && card.info_dirty) {
+				card.info_dirty = false;
+				connect.duel.card_info_version ++;
+			}
 		}],
 		[STOC.ERROR_MSG, async (msg : Msg) => {
 			const protocol = msg.read.uint8();
@@ -1864,7 +1869,7 @@ class Protocol {
 						await mainGame.load.pic([code]);
 						card.set.id(code);
 					}
-					card.hint_msg = '';
+					card.set.hint_msg('');
 					if (from.loc !== to.loc) {
 						card.clear.equip();
 						if (from.loc & LOCATION.ONFIELD)
@@ -2583,13 +2588,12 @@ class Protocol {
 			if (card) {
 				if (type === DESC.ADD) {
 					const v = card.desc.get(key) ?? 0;
-					card.desc.set(key, v + 1);
+					card.set.desc(key, v + 1);
 				} else if (type === DESC.REMOVE) {
 					const v = (card.desc.get(key) ?? 1) - 1;
-					v >= 1 ? card.desc.set(key, v)
-						: card.desc.delete(key);
+					card.set.desc(key, v);
 				} else
-					card.hint_msg = (() : string => {
+					card.set.hint_msg((() : string => {
 						switch (type) {
 							case DESC.TURN:
 								return mainGame.get.strings.system(211) + key;
@@ -2604,7 +2608,7 @@ class Protocol {
 							default:
 								return '';
 						}
-					})();
+					})());
 			}
 		}],
 		[MSG.PLAYER_HINT, async (msg : Msg) => {
