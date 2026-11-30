@@ -223,7 +223,11 @@ jobs:
         sudo apt-get install -y wget unzip
 
     - name: Android build (${{ matrix.artifact_abi }})
+      env:
+        YGOPRO3_ANDROID_ABI: ${{ matrix.artifact_abi }}
       run: |
+        mkdir -p ~/.gradle/init.d
+        cp .ci/reuse-android-rust.gradle ~/.gradle/init.d/ygopro3-reuse-rust.gradle
         npm run copy:sh
         npm run tauri:android:build -- --apk --target ${{ matrix.tauri_target }}
 

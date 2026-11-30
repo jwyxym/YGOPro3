@@ -1,0 +1,24 @@
+def expectedAbi = System.getenv('YGOPRO3_ANDROID_ABI')
+def rustTasks = [
+	'arm64-v8a': 'rustBuildArm64Release',
+	'armeabi-v7a': 'rustBuildArmRelease',
+	'x86': 'rustBuildX86Release',
+	'x86_64': 'rustBuildX86_64Release'
+]
+
+gradle.beforeProject { project ->
+	if (project.path == ':app' && rustTasks.containsKey(expectedAbi)) {
+		project.tasks.configureEach { task ->
+			if (task.name == rustTasks[expectedAbi]) {
+				task.onlyIf {
+					def library = project.file("src/main/jniLibs/${expectedAbi}/libygopro3.so")
+					if (library.isFile() && library.length() > 0) {
+						project.logger.lifecycle("Reusing existing Android Rust library: ${library}")
+						return false
+					}
+					return true
+				}
+			}
+		}
+	}
+}
