@@ -338,9 +338,13 @@ class Client_Card {
 		},
 		activate : (flag : number, index : number, desc ?: number, chk : boolean = false) : Client_Card => {
 			if (!(toRaw(connect.protocol!) instanceof Replay3D)) {
-				this.need_change.activate = chk;
+				this.need_change.activate ||= chk;
 				this.activatable
 					.get(flag)?.push({ index : index, desc : desc});
+				if (chk && (this.location & (LOCATION.EXTRA | LOCATION.DECK | LOCATION.GRAVE | LOCATION.REMOVED)))
+					duel.get.cards()
+						.filter((card : Client_Card) : boolean => card.owner === this.owner && !!(card.location & this.location))
+						.forEach((card : Client_Card) : void => { card.need_change.activate = true; });
 			}
 			return this;
 		},
@@ -762,6 +766,10 @@ class Client_Card {
 		},
 		activate : () : Client_Card => {
 			this.need_change.activate = true;
+			if (this.location & (LOCATION.EXTRA | LOCATION.DECK | LOCATION.GRAVE | LOCATION.REMOVED))
+				duel.get.cards()
+					.filter((card : Client_Card) : boolean => card.owner === this.owner && !!(card.location & this.location))
+					.forEach((card : Client_Card) : void => { card.need_change.activate = true; });
 			this.activatable.set(COMMAND.ACTIVATE, [])
 			this.activatable.set(COMMAND.SUMMON, []);
 			this.activatable.set(COMMAND.SPSUMMON, []);
