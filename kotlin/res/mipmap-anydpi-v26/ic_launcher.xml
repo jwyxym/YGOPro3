@@ -5,5 +5,5 @@
 			android:drawable="@mipmap/ic_launcher_foreground"
 			android:inset="20dp" />
 	</foreground>
-	<background android:drawable="@color/ic_launcher_background" />
+	<background android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>
