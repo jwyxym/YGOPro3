@@ -46,7 +46,7 @@ class Activate {
 				KEYS.SPSUMMON,
 				KEYS.ACTIVATE,
 				KEYS.SSET,
-				KEYS.SCALE,
+				KEYS.SCALE
 			].entries()) {
 				const img = document.createElement('img');
 				img.style.order = order.toString();
