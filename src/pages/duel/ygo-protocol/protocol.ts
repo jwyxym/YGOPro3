@@ -616,13 +616,16 @@ class Protocol {
 			const socket = toRaw(connect.protocol) as Udp;
 			if (!socket.address)
 				return;
-			if (this.heartbeat.socket !== socket) {
+			const first_ping : boolean = this.heartbeat.socket !== socket;
+			if (first_ping) {
 				this.heartbeat.stop();
 				this.heartbeat.socket = socket;
 				socket.on_heartbeat_end = this.heartbeat.stop;
 			}
 			if (msg.index !== msg.length)
 				return await this.heartbeat.fail();
+			if (first_ping && connect.timeout.timer !== undefined)
+				connect.timeout.start(10000);
 			if (!this.heartbeat.phase
 				|| this.heartbeat.phase === 'wait_ping'
 			)
