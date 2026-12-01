@@ -35,7 +35,7 @@ class Activate {
 		const btn = () : HTMLDivElement => {
 			const dom = document.createElement('div');
 			dom.classList.add('ygopro3__duel__activate');
-			for (const i of [
+			for (const [order, i] of [
 				KEYS.POS_ATTACK,
 				KEYS.POS_DEFENCE,
 				KEYS.FLIP,
@@ -47,8 +47,9 @@ class Activate {
 				KEYS.SPSUMMON,
 				KEYS.ACTIVATE,
 				KEYS.SCALE,
-			]) {
+			].entries()) {
 				const img = document.createElement('img');
+				img.style.order = order.toString();
 				img.classList.add(i);
 				img.classList.add('duel__card__btn');
 				const srcs = mainGame.get.textures(KEYS.BTN, i) as [string, string];
