@@ -42,10 +42,10 @@ class Activate {
 				KEYS.SUMMON,
 				KEYS.ATTACK,
 				KEYS.MSET,
-				KEYS.SSET,
 				KEYS.PSUMMON,
 				KEYS.SPSUMMON,
 				KEYS.ACTIVATE,
+				KEYS.SSET,
 				KEYS.SCALE,
 			].entries()) {
 				const img = document.createElement('img');
