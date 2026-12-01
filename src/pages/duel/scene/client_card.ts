@@ -41,6 +41,8 @@ class Client_Card {
 	overlays : Array<Client_Card>;
 	status : number;
 	is_public : boolean = false;
+	// Independent of server-public status; overlapping activation reveals share a counter.
+	hand_reveal_count = 0;
 	equip ?: Client_Card;
 	chain : number;
 	activatable : Map<number, Array<{ desc ?: number; index : number; }>>;
@@ -159,7 +161,8 @@ class Client_Card {
 	get = {
 		hand_pos : () : number => {
 			const own_hand : boolean = this.owner === 0 && connect.wait.self.position <= 3;
-			const visible : boolean = !!this.id && (this.is_public || own_hand || connect.protocol?.kind === 'replay');
+			const visible : boolean = !!this.id && (this.is_public || this.hand_reveal_count > 0
+				|| own_hand || connect.protocol?.kind === 'replay');
 			return visible ? POS.FACEUP_ATTACK : POS.FACEDOWN_ATTACK;
 		},
 		el : {

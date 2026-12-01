@@ -2045,22 +2045,33 @@ class Protocol {
 				card
 					.set.id(code)
 					.set.chain(connect.duel.chain.length + 1);
-				await card.update();
-				this.chain_code = code;
-				connect.duel.chain.push(card);
-				history.push(HISTORY.CHAINING, {
-					self : !tp,
-					cards : [{
-						id : card.id,
-						pos : POS.FACEUP_ATTACK
-					}],
-					number : connect.duel.chain.length
-				});
-				await Promise.all([
-					voice.play.sound_effect(KEYS.SOUND_EFFECT_ACTIVATE),
-					card.hint.activate(),
-					connect.duel.hint(code)
-				]);
+				const reveal_hand = card.location === LOCATION.HAND;
+				if (reveal_hand)
+					card.hand_reveal_count ++;
+				try {
+					await card.update();
+					this.chain_code = code;
+					connect.duel.chain.push(card);
+					history.push(HISTORY.CHAINING, {
+						self : !tp,
+						cards : [{
+							id : card.id,
+							pos : POS.FACEUP_ATTACK
+						}],
+						number : connect.duel.chain.length
+					});
+					await Promise.all([
+						voice.play.sound_effect(KEYS.SOUND_EFFECT_ACTIVATE),
+						card.hint.activate(),
+						connect.duel.hint(code)
+					]);
+				} finally {
+					if (reveal_hand) {
+						card.hand_reveal_count --;
+						if (card.location === LOCATION.HAND)
+							await card.update();
+					}
+				}
 			}
 		}],
 		[MSG.CHAINED, async () => {
