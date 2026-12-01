@@ -11,6 +11,7 @@ import { Replay3D } from '@/pages/duel//ygo-protocol/yrp3d';
 
 import Client_Card from './client_card';
 import Axis from './axis';
+import { duel } from './scene';
 
 class Activate {
 	three : CSS.CSS3DObject;
@@ -123,7 +124,12 @@ class Activate {
 	};
 
 	on = (c : Client_Card, cards : Array<Client_Card>) : void => {
-		this.cards = cards.length ? cards.slice() : [c];
+		// Deck actions are independent of the pile browser; keep c as the top-card anchor.
+		this.cards = c.location & LOCATION.DECK ? duel.get.cards()
+			.filter(card => card.owner === c.owner
+				&& card.location === c.location
+				&& Array.from(card.activatable.values()).some(effects => effects.length))
+			: cards.length ? cards.slice() : [c];
 		const axis = Axis.computed.card(c);
 		this.three.position.set(axis.x, axis.y + (c.location & LOCATION.HAND ? 80 : 5), 100);
 		this.btn.classList.add('show');
