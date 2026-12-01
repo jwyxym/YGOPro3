@@ -41,7 +41,6 @@ class Client_Card {
 	overlays : Array<Client_Card>;
 	status : number;
 	is_public : boolean = false;
-	// Independent of server-public status; overlapping activation reveals share a counter.
 	hand_reveal_count = 0;
 	equip ?: Client_Card;
 	chain : number;
