@@ -683,7 +683,8 @@ class Protocol {
 						return 1421;
 				}
 			})();
-			this.hint(mainGame.get.desc(desc));
+			if (connect.protocol?.kind !== 'replay')
+				this.hint(mainGame.get.desc(desc));
 			await this.msg.get(this.current_protocol)?.(this.current_msg, send);
 		}],
 		[MSG.HINT, async (msg : Msg) => {
