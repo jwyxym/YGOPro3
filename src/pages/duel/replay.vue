@@ -171,6 +171,7 @@
 		}
 		> div {
 			overflow-y: auto;
+			overflow-x: hidden;
 			h2 {
 				font-size: 18px;
 				transition: text-shadow 0.2s ease;

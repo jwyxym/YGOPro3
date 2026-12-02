@@ -235,6 +235,7 @@
 		}
 		> div {
 			overflow-y: auto;
+			overflow-x: hidden;
 			h2 {
 				transition: text-shadow 0.2s ease;
 				transform: translateX(10px);
