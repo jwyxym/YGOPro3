@@ -23,6 +23,7 @@ class Cards extends Base {
 	max = 0;
 	title = '';
 	selected : Array<Client_Card> = [];
+	validate ?: (cards : Array<Client_Card>) => boolean;
 };
 class Group extends Base {
 	select : Array<Client_Card> = [];

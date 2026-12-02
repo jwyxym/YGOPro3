@@ -67,6 +67,7 @@
 		max : number;
 		cancelable : boolean;
 		selected : Array<Client_Card>;
+		validate ?: (cards : Array<Client_Card>) => boolean;
 	}>();
 
 	const players = [I18N_KEYS.DUEL_PLAYER_SELF, I18N_KEYS.DUEL_PLAYER_OPPO];
@@ -125,9 +126,9 @@
 		confirmable : computed(() : boolean => {
 			if (Array.isArray(page.cards)) {
 				const cards = page.cards;
-				return cards.length >= props.min;
+				return cards.length >= props.min && (props.validate?.(cards.map((card : Client_Card) : Client_Card => toRaw(card))) ?? true);
 			}
-			return !!page.cards;
+			return !!page.cards && (props.validate?.([toRaw(page.cards)]) ?? true);
 		})
 	});
 
