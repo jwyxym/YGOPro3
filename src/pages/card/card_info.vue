@@ -97,28 +97,37 @@
 		pic : {
 			value : undefined as undefined | string,
 			loading : false,
+			request : 0,
 			load : async function () {
 				if (this.value !== undefined || this.loading)
 					return;
 				this.loading = true;
-				if (!props.card.pic) {
-					await mainGame.load.pic([props.card.id]);
+				const card : Card = props.card;
+				const request : number = ++ this.request;
+				if (!card.pic) {
+					await mainGame.load.pic([card.id]);
 					await nextTick();
 				}
-				this.value = props.card.pic;
+				if (request !== this.request) return;
+				this.value = card.pic;
 				this.loading = false;
 			}
 		},
 		code : {
 			value : undefined as undefined | string,
 			loading : false,
+			request : 0,
 			load : async function () {
 				if (this.value !== undefined || this.loading)
 					return;
 				this.loading = true;
-				this.value = props.card.type & TYPE.NORMAL
+				const card : Card = props.card;
+				const request : number = ++ this.request;
+				const value : string = card.type & TYPE.NORMAL
 					? ''
-					: await invoke.game.get_script(props.card.id)
+					: await invoke.game.get_script(card.id);
+				if (request !== this.request) return;
+				this.value = value;
 				this.loading = false;
 			}
 		},
@@ -147,6 +156,19 @@
 	const props = defineProps<{
 		card : Card;
 	}>();
+
+	watch(() : Card => props.card, () : void => {
+		page.pic.request ++;
+		page.pic.value = undefined;
+		page.pic.loading = false;
+		page.code.request ++;
+		page.code.value = undefined;
+		page.code.loading = false;
+		if (page.select === 1)
+			page.pic.load();
+		else if (page.select === 2)
+			page.code.load();
+	});
 
 	watch(
 		() : [number, number, HTMLElement | null] => [page._select, props.card.id, page.spine.host],

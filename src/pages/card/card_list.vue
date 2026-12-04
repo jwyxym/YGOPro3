@@ -106,16 +106,9 @@
 		cards : [] as Array<Card>,
 		selected : undefined as undefined | Card,
 		size : computed(() => GLOBAL.SCALE < 0.6 ? 64 : 48),
-		select : async function (n : Card) {
-			if (this.selected === n) {
-				list.selected = undefined;
-			} else {
-				if (this.selected) {
-					this.selected = undefined;
-					await mainGame.sleep(200, mainGame.load.pic, [[n.id]]);
-				}
-				this.selected = n;
-			}
+		select : function (n : Card) : void {
+			this.selected = this.selected === n
+				? undefined : n;
 		}
 	});
 
