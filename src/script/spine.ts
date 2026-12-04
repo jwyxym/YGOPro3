@@ -1,13 +1,16 @@
 import type { Application } from 'pixi.js';
 import type { Spine as SpineV8 } from '@esotericsoftware/spine-pixi-v8';
 import mainGame from './game';
+import Card, { TYPE } from './card';
 import { Spine as Spine_Resource } from './invoke';
 import { KEYS } from './constant';
+import './spine.scss';
 
 class Spine {
 	host ?: HTMLDivElement;
 	app ?: Application;
 	monster ?: SpineV8;
+	info ?: HTMLDivElement;
 	generation : number = 0;
 	finish ?: (() => void);
 	resize ?: ResizeObserver;
@@ -46,6 +49,8 @@ class Spine {
 				this.resize = undefined;
 				this.monster?.destroy();
 				this.monster = undefined;
+				this.info?.remove();
+				this.info = undefined;
 				this.app?.stop();
 				if (this.app) this.app.canvas.style.visibility = 'hidden';
 				this.finish = undefined;
@@ -108,9 +113,53 @@ class Spine {
 		layout();
 		this.app.canvas.style.visibility = 'visible';
 		this.app.start();
+		this.show_info(code);
 		monster.state.setAnimation(0, animation, loop);
 		if (!loop)
 			monster.state.addListener({ complete: () : void => { queueMicrotask(finish); } });
+	};
+
+	show_info = (code : number) : void => {
+		if (!this.host) return;
+		const card : Card = mainGame.get.card(code);
+		if (card === mainGame.unknown || !card.is_monster()) return;
+		this.info?.remove();
+		const info : HTMLDivElement = document.createElement('div');
+		info.className = 'ygopro3__summon-info';
+		const name : HTMLDivElement = document.createElement('div');
+		name.className = 'ygopro3__summon-info__name';
+		name.textContent = card.name;
+		const details : HTMLDivElement = document.createElement('div');
+		details.className = 'ygopro3__summon-info__details';
+		const level : HTMLDivElement = document.createElement('div');
+		level.className = 'ygopro3__summon-info__level';
+		if (card.is_link()) {
+			level.classList.add('is-link');
+			level.textContent = `LINK-${card.level}`;
+		} else if (card.level > 0) {
+			const rank : boolean = !!(card.type & TYPE.XYZ);
+			const icon : string | undefined = mainGame.get.textures(KEYS.INFO, rank ? KEYS.RANK : KEYS.LEVEL) as string | undefined;
+			level.classList.toggle('is-rank', rank);
+			for (let i : number = 0; i < Math.min(card.level, 13); i ++) {
+				if (icon) {
+					const star : HTMLImageElement = document.createElement('img');
+					star.src = icon;
+					star.alt = '';
+					level.appendChild(star);
+				} else {
+					const star : HTMLSpanElement = document.createElement('span');
+					star.textContent = '★';
+					level.appendChild(star);
+				}
+			}
+		}
+		const stats : HTMLDivElement = document.createElement('div');
+		stats.className = 'ygopro3__summon-info__stats';
+		stats.textContent = `ATK ${card.atk < 0 ? '?' : card.atk}${card.is_link() ? '' : `  /  DEF ${card.def < 0 ? '?' : card.def}`}`;
+		details.append(level, stats);
+		info.append(name, details);
+		this.host.appendChild(info);
+		this.info = info;
 	};
 
 	destroy = () : void => {
