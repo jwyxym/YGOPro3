@@ -28,13 +28,25 @@ class Version {
 		this.to_true = obj.to_true;
 		this.chk = async () : Promise<void> => {
 			this.loading.value = 'loading';
-			this.loading.value = await obj.chk();
+			try {
+				this.loading.value = await obj.chk();
+			} catch (error : unknown) {
+				this.loading.value = undefined;
+				toast.error(mainGame.get.text(I18N_KEYS.SETTING_VERSION_CHECK_FAILED));
+				await invoke.log.write(String(error));
+			}
 		};
 		this.update = async () : Promise<void> => {
 			const v = this.loading.value;
 			this.loading.value = 'loading';
-			const res = await obj.update() ?? true;
-			this.loading.value = this.to_true ? Boolean(res) : v;
+			try {
+				const res = await obj.update() ?? true;
+				this.loading.value = this.to_true ? Boolean(res) : v;
+			} catch (error : unknown) {
+				this.loading.value = v;
+				toast.error(mainGame.get.text(I18N_KEYS.SETTING_VERSION_UPDATE_FAILED));
+				await invoke.log.write(String(error));
+			}
 		};
 	};
 };

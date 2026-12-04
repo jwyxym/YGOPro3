@@ -143,19 +143,18 @@
 			page.ready = true;
 			page.show.menu = true;
 			landscape.to();
-			setting.versions.forEach((i, v) => i.chk()
-				.then(() => toast.info(
-					mainGame.get.text(
-						I18N_KEYS[
-							['SETTING_GAME_VERSION', 'SETTING_SUPER_PRE_VERSION']
-							[v] as keyof typeof I18N_KEYS
-						]
-					) + ':  ' + mainGame.get.text(i.loading
-						? I18N_KEYS.SETTING_LATEST
-						: I18N_KEYS.SETTING_UPDATE
-					)
-				)
-			));
+			setting.versions
+				.forEach(async (version : typeof setting.versions[number]) : Promise<void> => {
+					await version.chk();
+					if (typeof version.loading !== 'boolean') return;
+					const messages : Map<number, [number, number]> = new Map([
+						[I18N_KEYS.SETTING_GAME_VERSION, [I18N_KEYS.INIT_GAME_UPDATE, I18N_KEYS.INIT_GAME_LATEST]],
+						[I18N_KEYS.SETTING_SUPER_PRE_VERSION, [I18N_KEYS.INIT_SUPER_PRE_UPDATE, I18N_KEYS.INIT_SUPER_PRE_LATEST]]
+					]);
+					const message : [number, number] | undefined = messages.get(version.title);
+					if (message)
+						toast.info(mainGame.get.text(message[version.loading ? 1 : 0]));
+				});
 		}
 		else {
 			await dialog({

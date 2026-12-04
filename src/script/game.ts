@@ -344,18 +344,28 @@ class Game {
 				return this.chk.result.game;
 			},
 			superpre : async () : Promise<boolean> => {
-				const time = await fetch(CONSTANT.URL.SUPER_PRE_VERSION, {
-					method: 'GET',
-				});
-				if (time.ok) {
-					const date = new Date(Number((await time.text()).trim()) * 1000);
+				const controller : AbortController = new AbortController();
+				const timer : ReturnType<typeof setTimeout> = setTimeout(() : void => controller.abort(), 15000);
+				try {
+					const time : Response = await fetch(CONSTANT.URL.SUPER_PRE_VERSION, {
+						method : 'GET',
+						signal : controller.signal
+					});
+					if (!time.ok) throw new Error(`HTTP ${time.status}`);
+					const text : string = (await time.text()).trim();
+					const timestamp : number = Number(text);
+					if (!text || !Number.isFinite(timestamp) || timestamp <= 0)
+						throw new Error();
+					const date : Date = new Date(timestamp * 1000);
+					if (!Number.isFinite(date.getTime())) throw new Error();
 					if (await invoke.ypk.exists('ygopro-super-pre.ypk')) {
-						const local = await invoke.game.time(['expansions', 'ygopro-super-pre.ypk']);
-						if (local)
-							return local >= date;
+						const local : Date | undefined = await invoke.game.time(['expansions', 'ygopro-super-pre.ypk']);
+						if (local) return local >= date;
 					}
+					return false;
+				} finally {
+					clearTimeout(timer);
 				}
-				return false;
 			},
 		}
 	};
