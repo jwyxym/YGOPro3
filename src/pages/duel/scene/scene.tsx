@@ -9,6 +9,7 @@ import mainGame from '@/script/game';
 import { KEYS } from '@/script/constant';
 import GLOBAL from '@/script/scale';
 import { I18N_KEYS } from '@/script/language/i18n';
+import { Spine } from '@/script/spine';
 
 import { COMMAND, LOCATION, POS } from '@/pages/duel/ygo-protocol/network';
 import connect from '@/pages/duel/connect';
@@ -19,7 +20,6 @@ import Plaid from './plaid';
 import Btn from './btn';
 import Client_Card, { type HTMLCardsElement } from './client_card';
 import Activate from './activate';
-
 
 class _Duel {
 	element : HTMLDivElement | null = null;
@@ -39,6 +39,7 @@ class _Duel {
 	back ?: CSS.CSS3DObject;
 	btn ?: Btn;
 	activate ?: Activate;
+	summon_ani : Spine = new Spine();
 	animation_id : number = 0;
 	time : number = 0;
 	interval : number = 0;
@@ -78,6 +79,7 @@ class _Duel {
 
 		this.scene.add(new THREE.AmbientLight('white', 1));
 		this.element!.appendChild(this.renderer.domElement);
+		this.summon_ani.mount(this.renderer.domElement);
 		const frame = mainGame.get.system(KEYS.SETTING_FRAME) as number;
 		if (frame)
 			this.interval = 1000 / frame;
@@ -539,6 +541,7 @@ class _Duel {
 
 	clear = {
 		self : () : void => {
+			this.summon_ani.destroy();
 			cancelAnimationFrame(this.animation_id);
 			this.renderer = new CSS.CSS3DRenderer();
 			this.scene = new THREE.Scene();

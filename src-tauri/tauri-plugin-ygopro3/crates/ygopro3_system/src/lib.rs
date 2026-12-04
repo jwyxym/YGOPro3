@@ -87,6 +87,7 @@ impl System {
 			"HIDDEN_NAME",
 			"HIDDEN_CHAT",
 			"P2P",
+			"SPINE",
 			"PLUGIN_GET",
 			"PLUGIN_POST",
 			"PLUGIN_PUT",
@@ -101,6 +102,7 @@ impl System {
 					.or_insert(false);
 			});
 		[
+			"DRAG_API",
 			"DELETE_YPK",
 			"DELETE_REPLAY",
 			"DELETE_DECK",

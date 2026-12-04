@@ -119,7 +119,7 @@ pub async fn system () -> Result<SystemReadGuard, Error> {
 pub async fn server () -> Result<Vec<(String, String)>, Error> {
 	let game: &RwLock<Game> = GAME.get().ok_or(anyhow!(""))?;
 	let game: RwLockReadGuard<'_, Game> = game.read();
-	let mut servers: BTreeMap<String, String> = BTreeMap::new();
+	let mut servers: IndexMap<String, String> = IndexMap::new();
 	game.pack
 		.values()
 		.filter(|pack: &&GamePack| pack.on)
@@ -239,4 +239,17 @@ pub async fn hash () -> Result<Vec<u8>, Error> {
 		.join("recognizer")
 		.join(hash);
 	Ok(read(path)?)
+}
+
+pub async fn spine (id: u32) -> Result<SpineItem, Error> {
+	let game: &RwLock<Game> = GAME.get().ok_or(anyhow!(""))?;
+	let game: RwLockReadGuard<'_, Game> = game.read();
+	let path: &PathBuf = PATH.get().ok_or(anyhow!("get path error"))?;
+	let path: PathBuf = path
+		.join("textures")
+		.join("spine");
+	let spine: SpineItem = game.spine
+		.get(id, path)
+		.ok_or(anyhow!("get spine error"))?;
+	Ok(spine)
 }

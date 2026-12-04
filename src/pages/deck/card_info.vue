@@ -139,9 +139,10 @@
 		height : number;
 		width : number;
 		desc ?: Array<string>;
+		revision ?: number;
 	}>();
 
-	watch(() => props.modelValue, (n) => {
+	watch(() => [props.modelValue, props.revision] as const, ([n]) => {
 		page.card = {
 			orgin : '',
 			pic : mainGame.back.pic,
@@ -162,15 +163,16 @@
 		page.show = false;
 		page.show_hint = false;
 		if (n instanceof Client_Card) {
+			n.info_dirty = false;
 			if (!n.id)
 				return;
 			const [card, orgin] = !n.alias || Math.abs(n.alias - n.id) <= 20 ? [mainGame.get.card(n.id), undefined]
 				: [mainGame.get.card(n.alias), mainGame.get.card(n.id)];
 			page.card.orgin = orgin?.name ?? '';
 			page.card.id = card.id;
-			page.card.pic = card.pic;
+			page.card.pic = (orgin ?? card).pic;
 			page.card.name = card.name;
-			page.card.description = card.desc;
+			page.card.description = (orgin ?? card).desc;
 			page.card.setcode = card.setcode
 				.filter(i => i)
 				.map(i  => mainGame.get.strings.setcode(i));
@@ -181,14 +183,14 @@
 				if (v > 0)
 					page.card.hint.push(mainGame.get.desc(i));
 			});
-			n.counter.forEach((i, v) => {
-				if (v > 0)
-					page.card.hint.push(`${mainGame.get.strings.counter(i)} : ${v}`);
+			n.counter.forEach((count : number, type : number) : void => {
+				if (count > 0)
+					page.card.hint.push(`${mainGame.get.strings.counter(type)} : ${count}`);
 			});
 			if (n.type & TYPE.MONSTER) {
 				page.card.attribute = mainGame.get.strings.attribute(n.attribute);
 				page.card.race = mainGame.get.strings.race(n.race);
-				page.card.lv = n.level.toString();
+				page.card.lv = (n.type & TYPE.XYZ ? n.rank : n.level).toString();
 				page.card.atk = n.atk >= 0 ? n.atk.toString() : '?';
 				if (!(n.type & TYPE.LINK))
 					page.card.def = n.def >= 0 ? n.def.toString() : '?';
@@ -337,7 +339,7 @@
 			}
 		}
 		> p {
-			color: var(--color);
+			color: white;
 			white-space: pre-line;
 			> span:first-child {
 				color: $color-sub;

@@ -131,6 +131,7 @@ class Player {
 class Duel {
 	is_first = false;
 	card : undefined | Client_Card | Card | string | number = undefined;
+	card_info_version = 0;
 	cards : Array<Client_Card> = [];
 	player : [Player, Player] = reactive([new Player(), new Player()]);
 	chain : Array<Client_Card> = [];
@@ -214,15 +215,15 @@ const connect = reactive({
 			connect.timeout.timer = undefined;
 			connect.timeout.generation ++;
 		},
-		start : () : void => {
+		start : (delay : number = 5000) : void => {
 			connect.timeout.stop();
-			const generation = connect.timeout.generation;
+			const generation : number = connect.timeout.generation;
 			connect.timeout.timer = setTimeout(() => {
 				if (generation !== connect.timeout.generation) return;
 				connect.timeout.stop();
-				invoke.log.write('udp connect timeout')
+				invoke.log.write('udp connect timeout');
 				connect.close();
-			}, 5000);
+			}, delay);
 		}
 	},
 	chat : {

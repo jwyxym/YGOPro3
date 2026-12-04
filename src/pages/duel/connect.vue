@@ -37,6 +37,7 @@
 			/>
 			<Card_info
 				v-model = 'connect.duel.card'
+				:revision = 'connect.duel.card_info_version'
 				:width = 'card_info.width'
 				:height = 'card_info.height'
 				v-if = 'connect.state > 1 && connect.duel.card'
@@ -190,6 +191,7 @@
 				:title = 'connect.duel.select.cards.title'
 				:cancelable = 'connect.duel.select.cards.cancelable'
 				:selected = 'connect.duel.select.cards.selected'
+				:validate = 'connect.duel.select.cards.validate'
 				@exit = '(i ?: Client_Card | Array<Client_Card>) => connect.duel.select.cards.confirm?.(i)
 					?? connect.response?.(i)'
 				@click = 'duel.click'

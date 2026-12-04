@@ -19,7 +19,7 @@ jobs:
     - name: Install wget and unzip
       run: |
         sudo apt-get update
-        sudo apt-get install -y wget unzip p7zip-full p7zip-rar imagemagick
+        sudo apt-get install -y wget unzip p7zip-full imagemagick
 
     - name: Install Python
       uses: actions/setup-python@v4

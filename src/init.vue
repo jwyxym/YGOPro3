@@ -53,8 +53,9 @@
 	import Card from './pages/card/card_list.vue';
 	import Duel from './pages/duel/connect.vue';
 	import Setting from './pages/setting/setting.vue';
+	import setting from './pages/setting/setting';
 	import Loading from './pages/loading/loading.vue';
-	import Toast from './pages/toast/toast';
+	import Toast, { toast } from './pages/toast/toast';
 	import dialog from './ui/dialog';
 
 	import mainGame from './script/game';
@@ -142,6 +143,18 @@
 			page.ready = true;
 			page.show.menu = true;
 			landscape.to();
+			setting.versions
+				.forEach(async (version : typeof setting.versions[number]) : Promise<void> => {
+					await version.chk();
+					if (typeof version.loading !== 'boolean') return;
+					const messages : Map<number, [number, number]> = new Map([
+						[I18N_KEYS.SETTING_GAME_VERSION, [I18N_KEYS.INIT_GAME_UPDATE, I18N_KEYS.INIT_GAME_LATEST]],
+						[I18N_KEYS.SETTING_SUPER_PRE_VERSION, [I18N_KEYS.INIT_SUPER_PRE_UPDATE, I18N_KEYS.INIT_SUPER_PRE_LATEST]]
+					]);
+					const message : [number, number] | undefined = messages.get(version.title);
+					if (message)
+						toast.info(mainGame.get.text(message[version.loading ? 1 : 0]));
+				});
 		}
 		else {
 			await dialog({

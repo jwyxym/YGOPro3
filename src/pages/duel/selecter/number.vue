@@ -16,7 +16,7 @@
 						v-model = 'page.ct'
 						name = 'custom'
 						:placeholder = 'title'
-						:array = 'number.map(i => [i, i])'
+						:array = 'options'
 					/>
 				</div>
 			</div>
@@ -24,7 +24,7 @@
 	</Selecter>
 </template>
 <script setup lang = 'ts'>
-	import { onBeforeMount, reactive } from 'vue';
+	import { computed, reactive } from 'vue';
 	import GLOBAL from '@/script/scale';
 	import Select from '@/ui/select.vue';
 	import Selecter from './selecter.vue';
@@ -39,7 +39,11 @@
 		ct : undefined as undefined | number
 	});
 
-	onBeforeMount(() => props.number.sort((a, b) => a - b))
+	const options = computed<Array<[number, number]>>(() => props.number
+		.map((value, index) => ({ value, index }))
+		.sort((a, b) => a.value - b.value)
+		.map(({ value, index }) => [index, value])
+	);
 
 	const emit = defineEmits<{
 		exit : [ct ?: number];

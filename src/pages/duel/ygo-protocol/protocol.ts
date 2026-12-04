@@ -321,6 +321,8 @@ class Protocol {
 			const protocol = msg.read.uint8();
 			if (protocol === undefined)
 				return;
+			if (protocol !== MSG.SELECT_SUM && !connect.duel.select.cards.show)
+				connect.duel.select.cards.validate = undefined;
 
 			if (import.meta.env.DEV)
 				console.log((() => {
@@ -350,6 +352,11 @@ class Protocol {
 					this.msg.get(protocol)?.(msg.to_end(), send),
 					extend.get(protocol)?.(msg.to_end())
 				]);
+			}
+			const card = toRaw(connect.duel.card);
+			if (card instanceof Client_Card && card.info_dirty) {
+				card.info_dirty = false;
+				connect.duel.card_info_version ++;
 			}
 		}],
 		[STOC.ERROR_MSG, async (msg : Msg) => {
@@ -611,13 +618,16 @@ class Protocol {
 			const socket = toRaw(connect.protocol) as Udp;
 			if (!socket.address)
 				return;
-			if (this.heartbeat.socket !== socket) {
+			const first_ping : boolean = this.heartbeat.socket !== socket;
+			if (first_ping) {
 				this.heartbeat.stop();
 				this.heartbeat.socket = socket;
 				socket.on_heartbeat_end = this.heartbeat.stop;
 			}
 			if (msg.index !== msg.length)
 				return await this.heartbeat.fail();
+			if (first_ping && connect.timeout.timer !== undefined)
+				connect.timeout.start(10000);
 			if (!this.heartbeat.phase
 				|| this.heartbeat.phase === 'wait_ping'
 			)
@@ -673,7 +683,8 @@ class Protocol {
 						return 1421;
 				}
 			})();
-			this.hint(mainGame.get.desc(desc));
+			if (connect.protocol?.kind !== 'replay')
+				this.hint(mainGame.get.desc(desc));
 			await this.msg.get(this.current_protocol)?.(this.current_msg, send);
 		}],
 		[MSG.HINT, async (msg : Msg) => {
@@ -1202,6 +1213,7 @@ class Protocol {
 			connect.duel.select.group.show = true;
 		}],
 		[MSG.SELECT_CHAIN, async (msg : Msg, send : (msg : Msg) => Promise<void>) => {
+			duel.clear.activate();
 			msg.index ++;
 			const count = msg.read.uint8() ?? 0;
 			const specount = msg.read.uint8() ?? 0;
@@ -1237,10 +1249,14 @@ class Protocol {
 					cancelable = cancelable && !forced;
 				}
 			}
-			const resp = () => send(new Msg()
-				.write.uint8(CTOS.RESPONSE)
-				.write.uint32(- 1)
-			);
+			const resp = async (i : number = - 1) : Promise<void> => {
+				codes.forEach(([card]) => card.clear.activate());
+				duel.clear.activate();
+				await send(new Msg()
+					.write.uint8(CTOS.RESPONSE)
+					.write.uint32(i)
+				);
+			};
 			if(!select_trigger
 				&& (!connect.duel.chaining || ((count == 0 || specount == 0) && connect.duel.chaining !== 3))
 				&& (count == 0 || connect.duel.chaining !== 1)
@@ -1273,13 +1289,7 @@ class Protocol {
 							: connect.duel.select.cards.show = true;
 					}
 				};
-				connect.response = async (i : number) => {
-					await send(
-						new Msg()
-							.write.uint8(CTOS.RESPONSE)
-							.write.uint32(i)
-					);
-				};
+				connect.response = resp;
 				connect.duel.select.cards.confirm = async (i ?: Client_Card) => {
 					connect.duel.select.cards.show = false;
 					if (i)
@@ -1464,25 +1474,30 @@ class Protocol {
 			return;
 		}],
 		[MSG.SELECT_SUM, async (msg : Msg, send : (msg : Msg) => Promise<void>) => {
-			msg.index += 6;
+			const mode : number | undefined = msg.read.uint8();
+			msg.index ++;
+			const target : number | undefined = msg.read.int32();
 			const min = msg.read.uint8();
 			const max = msg.read.uint8();
-			if (min === undefined || max === undefined)
+			if (mode === undefined || target === undefined || min === undefined || max === undefined)
 				return;
 			const selected : Array<Client_Card> = [];
 			const cards : Array<Client_Card> = [];
 			const codes : Array<[Client_Card, number]> = [];
+			const values : Map<Client_Card, number> = new Map();
 			let ct = msg.read.uint8() ?? 0;
 			for (let i = 0; i < ct; i ++) {
 				const code = msg.read.int32();
 				const tp = this.to.player(msg.read.uint8() ?? 0);
 				const loc = msg.read.uint8();
 				const seq = msg.read.uint8();
-				msg.index += 4;
-				if (code === undefined || loc === undefined || seq === undefined)
+				const value : number | undefined = msg.read.uint32();
+				if (code === undefined || loc === undefined || seq === undefined || value === undefined)
 					return;
 				const card = this.get.card(tp, loc, seq);
+				if (!card) return;
 				if (card) {
+					values.set(card, value);
 					if (code && card.id !== code)
 						codes.push([card, code]);
 					selected.push(card);
@@ -1494,11 +1509,13 @@ class Protocol {
 				const tp = this.to.player(msg.read.uint8() ?? 0);
 				const loc = msg.read.uint8();
 				const seq = msg.read.uint8();
-				msg.index += 4;
-				if (code === undefined || loc === undefined || seq === undefined)
+				const value : number | undefined = msg.read.uint32();
+				if (code === undefined || loc === undefined || seq === undefined || value === undefined)
 					return;
 				const card = this.get.card(tp, loc, seq);
+				if (!card) return;
 				if (card) {
+					values.set(card, value);
 					if (code && card.id !== code)
 						codes.push([card, code]);
 					cards.push(card);
@@ -1509,10 +1526,36 @@ class Protocol {
 				: mainGame.get.strings.system(560);
 			connect.duel.select.cards.cancelable = false;
 			connect.duel.select.cards.cards = selected.concat(cards);
-			connect.duel.select.cards.min = min + selected.length;
-			connect.duel.select.cards.max = max + selected.length;
-			connect.duel.select.cards.title = title;
+			connect.duel.select.cards.min = (mode === 0 ? min : 0) + selected.length;
+			connect.duel.select.cards.max = mode === 0 ? max + selected.length : selected.length + cards.length;
+			connect.duel.select.cards.title = `${title} (${target}${mode === 0 ? '' : '+'})`;
 			connect.duel.select.cards.selected = selected;
+			connect.duel.select.cards.validate = (choice : Array<Client_Card>) : boolean => {
+				const count : number = choice.length - selected.length;
+				if ((mode === 0 && (count < min || count > max)) || selected.some((card : Client_Card) : boolean => !choice.includes(card))) return false;
+				let sums : Set<number> = new Set([0]);
+				let minimum : number = 0;
+				let maximum : number = 0;
+				let smallest : number = Infinity;
+				for (const card of choice) {
+					const value : number = values.get(card) ?? 0;
+					const low : number = value & 0x80000000 ? value & 0x7fffffff : value & 0xffff;
+					const high : number = value & 0x80000000 ? 0 : value >>> 16;
+					const options : Array<number> = high ? [low, high] : [low];
+					minimum += Math.min(...options);
+					const largest : number = Math.max(...options);
+					maximum += largest;
+					smallest = Math.min(smallest, largest);
+					if (mode === 0) {
+						const next : Set<number> = new Set();
+						for (const sum of sums)
+							for (const option of options)
+								if (sum + option <= target) next.add(sum + option);
+						sums = next;
+					}
+				}
+				return mode === 0 ? sums.has(target) : minimum >= target || (maximum >= target && target > maximum - smallest);
+			};
 			connect.duel.select.cards.confirm = undefined;
 			this.select_hint = undefined;
 			connect.response = async (i : Array<Client_Card> | Client_Card) => {
@@ -1533,6 +1576,10 @@ class Protocol {
 						);
 				await send(msg);
 			};
+			if (!cards.length && connect.duel.select.cards.validate(selected)) {
+				await connect.response(selected);
+				return;
+			}
 			connect.duel.select.cards.show = true;
 		}],
 		[MSG.SORT_CARD, async (msg : Msg, send : (msg : Msg) => Promise<void>) => {
@@ -1584,6 +1631,26 @@ class Protocol {
 			}
 			await this.update.codes(codes);
 			await duel.confrim.decktop(codes.map(i => i[0]));
+		}],
+		[MSG.CONFIRM_EXTRATOP, async (msg : Msg) : Promise<void> => {
+			const tp : 0 | 1 = this.to.player(msg.read.uint8() ?? 0);
+			const count : number | undefined = msg.read.uint8();
+			if (count === undefined) return;
+			const extra : Array<Client_Card> = duel.get.cards()
+				.filter((card : Client_Card) : boolean => card.owner === tp && card.location === LOCATION.EXTRA)
+				.sort((a : Client_Card, b : Client_Card) : number => a.seq - b.seq);
+			const facedown : Array<Client_Card> = extra.filter((card : Client_Card) : boolean => !(card.pos & POS.FACEUP));
+			const codes : Array<[Client_Card, number]> = [];
+			for (let i : number = 0; i < count; i ++) {
+				const code : number | undefined = msg.read.int32();
+				if (code === undefined || msg.index + 3 > msg.length) return;
+				msg.index += 3;
+				const card : Client_Card | undefined = facedown[facedown.length - 1 - i];
+				if (!card) return;
+				if (code) codes.push([card, code]);
+			}
+			await this.update.codes(codes);
+			await duel.confrim.decktop(codes.map((item : [Client_Card, number]) : Client_Card => item[0]));
 		}],
 		[MSG.CONFIRM_CARDS, async (msg : Msg) => {
 			msg.index += 2;
@@ -1865,7 +1932,7 @@ class Protocol {
 						await mainGame.load.pic([code]);
 						card.set.id(code);
 					}
-					card.hint_msg = '';
+					card.set.hint_msg('');
 					if (from.loc !== to.loc) {
 						card.clear.equip();
 						if (from.loc & LOCATION.ONFIELD)
@@ -1992,7 +2059,8 @@ class Protocol {
 			this.event = mainGame.get.strings.system(1603, mainGame.get.name(code));
 			await Promise.all([
 				voice.play.sound_effect(KEYS.SOUND_EFFECT_SUMMON),
-				mainGame.load.pic([code ?? 0])
+				mainGame.load.pic([code ?? 0]),
+				duel.summon_ani.play(code ?? 0)
 			]);
 		}],
 		[MSG.SUMMONED, async () => {
@@ -2001,10 +2069,10 @@ class Protocol {
 		[MSG.SPSUMMONING, async (msg : Msg) => {
 			const code = msg.read.int32();
 			this.event = mainGame.get.strings.system(1605, mainGame.get.name(code));
-			await mainGame.load.pic([code ?? 0]);
 			await Promise.all([
 				voice.play.sound_effect(KEYS.SOUND_EFFECT_SPECIALSUMMON),
-				mainGame.load.pic([code ?? 0])
+				mainGame.load.pic([code ?? 0]),
+				duel.summon_ani.play(code ?? 0)
 			]);
 		}],
 		[MSG.SPSUMMONED, async () => {
@@ -2015,7 +2083,8 @@ class Protocol {
 			this.event = mainGame.get.strings.system(1607, mainGame.get.name(code));
 			await Promise.all([
 				voice.play.sound_effect(KEYS.SOUND_EFFECT_FLIP),
-				mainGame.load.pic([code ?? 0])
+				mainGame.load.pic([code ?? 0]),
+				duel.summon_ani.play(code ?? 0)
 			]);
 		}],
 		[MSG.FLIPSUMMONED, async () => {
@@ -2039,22 +2108,33 @@ class Protocol {
 				card
 					.set.id(code)
 					.set.chain(connect.duel.chain.length + 1);
-				await card.update();
-				this.chain_code = code;
-				connect.duel.chain.push(card);
-				history.push(HISTORY.CHAINING, {
-					self : !tp,
-					cards : [{
-						id : card.id,
-						pos : POS.FACEUP_ATTACK
-					}],
-					number : connect.duel.chain.length
-				});
-				await Promise.all([
-					voice.play.sound_effect(KEYS.SOUND_EFFECT_ACTIVATE),
-					card.hint.activate(),
-					connect.duel.hint(code)
-				]);
+				const reveal_hand = card.location === LOCATION.HAND;
+				if (reveal_hand)
+					card.hand_reveal_count ++;
+				try {
+					await card.update();
+					this.chain_code = code;
+					connect.duel.chain.push(card);
+					history.push(HISTORY.CHAINING, {
+						self : !tp,
+						cards : [{
+							id : card.id,
+							pos : POS.FACEUP_ATTACK
+						}],
+						number : connect.duel.chain.length
+					});
+					await Promise.all([
+						voice.play.sound_effect(KEYS.SOUND_EFFECT_ACTIVATE),
+						card.hint.activate(),
+						connect.duel.hint(code)
+					]);
+				} finally {
+					if (reveal_hand) {
+						card.hand_reveal_count --;
+						if (card.location === LOCATION.HAND)
+							await card.update();
+					}
+				}
 			}
 		}],
 		[MSG.CHAINED, async () => {
@@ -2235,7 +2315,7 @@ class Protocol {
 				return;
 			const card = this.get.card(tp, loc, seq);
 			if (card) {
-				card.set.counter(type, ct, false);
+				card.set.counter(type, - ct, true);
 				await Promise.all([
 					voice.play.sound_effect(KEYS.SOUND_EFFECT_REMOVECOUNTER),
 					card.update()
@@ -2292,6 +2372,25 @@ class Protocol {
 				voice.play.sound_effect(KEYS.SOUND_EFFECT_ATTACK),
 				duel.attack(...(cards as [Client_Card, Client_Card | undefined]))
 			]);
+		}],
+		[MSG.BATTLE, async (msg : Msg) : Promise<void> => {
+			const cards : Array<Client_Card> = [];
+			for (let i : number = 0; i < 2; i ++) {
+				const tp : 0 | 1 = this.to.player(msg.read.uint8() ?? 0);
+				const loc : number | undefined = msg.read.uint8();
+				const seq : number | undefined = msg.read.uint8();
+				if (msg.read.uint8() === undefined) return;
+				const attack : number | undefined = msg.read.int32();
+				const defense : number | undefined = msg.read.int32();
+				const destroyed : number | undefined = msg.read.uint8();
+				if (loc === undefined || seq === undefined || attack === undefined || defense === undefined || destroyed === undefined) return;
+				const card : Client_Card | undefined = this.get.card(tp, loc, seq);
+				if (card) {
+					card.set.atk(attack).set.def(defense);
+					cards.push(card);
+				}
+			}
+			if (cards.length) await duel.update(cards);
 		}],
 		[MSG.ATTACK_DISABLED, async () => {
 			this.event = mainGame.get.strings.system(1621, mainGame.get.name(this.attack_code));
@@ -2582,13 +2681,12 @@ class Protocol {
 			if (card) {
 				if (type === DESC.ADD) {
 					const v = card.desc.get(key) ?? 0;
-					card.desc.set(key, v + 1);
+					card.set.desc(key, v + 1);
 				} else if (type === DESC.REMOVE) {
 					const v = (card.desc.get(key) ?? 1) - 1;
-					v >= 1 ? card.desc.set(key, v)
-						: card.desc.delete(key);
+					card.set.desc(key, v);
 				} else
-					card.hint_msg = (() : string => {
+					card.set.hint_msg((() : string => {
 						switch (type) {
 							case DESC.TURN:
 								return mainGame.get.strings.system(211) + key;
@@ -2603,7 +2701,7 @@ class Protocol {
 							default:
 								return '';
 						}
-					})();
+					})());
 			}
 		}],
 		[MSG.PLAYER_HINT, async (msg : Msg) => {

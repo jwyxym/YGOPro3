@@ -275,6 +275,7 @@
 			'SETTING_CHK_SURRENDER',
 			'SETTING_CHK_EXIT_SERVER',
 			'SETTING_CHK_SWAP_BUTTON',
+			'SETTING_CHK_DRAG_API',
 			'SETTING_CHK_HIDDEN_NAME',
 			'SETTING_CHK_HIDDEN_CHAT'
 		];
@@ -285,6 +286,9 @@
 		if (!__WEB__) {
 			bool.push('SETTING_CHK_P2P');
 			string.push(['SETTING_P2P_SERVER']);
+		}
+		if (__SPINE__) {
+			bool.push('SETTING_CHK_SPINE');
 		}
 		page.bool = bool.map(i => {
 			return {

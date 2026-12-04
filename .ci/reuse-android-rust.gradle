@@ -1,0 +1,37 @@
+import org.gradle.api.Task
+import org.gradle.api.specs.Spec
+
+class MissingRustLibrary implements Spec<Task> {
+	final File library
+
+	MissingRustLibrary(File library) {
+		this.library = library
+	}
+
+	boolean isSatisfiedBy(Task task) {
+		if (library.isFile() && library.length() > 0) {
+			task.logger.lifecycle("Reusing existing Android Rust library: ${library}")
+			return false
+		}
+		return true
+	}
+}
+
+def expectedAbi = System.getenv('YGOPRO3_ANDROID_ABI')
+def rustTasks = [
+	'arm64-v8a': 'rustBuildArm64Release',
+	'armeabi-v7a': 'rustBuildArmRelease',
+	'x86': 'rustBuildX86Release',
+	'x86_64': 'rustBuildX86_64Release'
+]
+
+gradle.beforeProject { project ->
+	if (project.path == ':app' && rustTasks.containsKey(expectedAbi)) {
+		project.tasks.configureEach { task ->
+			if (task.name == rustTasks[expectedAbi]) {
+				def library = project.file("src/main/jniLibs/${expectedAbi}/libygopro3.so")
+				task.onlyIf('the Android Rust library is missing', new MissingRustLibrary(library))
+			}
+		}
+	}
+}

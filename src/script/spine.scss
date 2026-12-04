@@ -1,0 +1,46 @@
+.ygopro3__summon-info {
+	position: absolute;
+	z-index: 1;
+	left: 8%;
+	bottom: 9%;
+	width: min(58%, 650px);
+	color: white;
+	font-family: sans-serif;
+	text-shadow: 0 2px 5px #000;
+	animation: ygopro3-summon-info-in 0.3s ease-out both;
+	&__name {
+		padding: 0.25em 0.65em;
+		background: linear-gradient(100deg, rgba($color: black, $alpha: 0.95), rgba($color: black, $alpha: 0.75) 70%, transparent);
+		border-left: 3px solid white;
+		border-bottom: 1px solid white;
+		font-size: 28px;
+		font-weight: bold;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	&__details {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 18px;
+		padding: 4px 12px;
+		background: linear-gradient(90deg, rgba($color: black, $alpha: 0.5), transparent);
+	}
+	&__level {
+		display: flex;
+		align-items: center;
+		color: #ffd66b;
+		font-size: 22px;
+		font-weight: bold;
+		&.is-rank { color: #ff9c3a; }
+		&.is-link { color: #71d8ff; }
+		img { width: 20px; height: 20px; object-fit: contain; }
+	}
+	&__stats { font-size: 23px; font-weight: bold; white-space: nowrap; }
+}
+
+@keyframes ygopro3-summon-info-in {
+	from { opacity: 0; transform: translateX(-30px); }
+	to { opacity: 1; transform: translateX(0); }
+}

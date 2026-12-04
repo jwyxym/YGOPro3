@@ -23,6 +23,7 @@ bincode = { version = "2.0.0-rc.3", features = ["serde"] }
 zip = "0.6"
 walkdir = "2.5.0"
 ureq = "3.1.2"
+system-resolver = { git = "https://github.com/jwyxym/hclient.git" }
 trust-dns-resolver = "0.23.2"
 content_disposition = "0.4.0"
 regex = "1.11.2"
@@ -34,15 +35,14 @@ futures = "0.3.31"
 lazy_static = "1.5.0"
 indexmap = { version = "2.13.0", features = ["serde"] }
 uuid = { version = "1.21.0", features = ["v4"] }
-libloading = "0.9.0"
 parking_lot = { version = "0.12.5", features = ["arc_lock", "send_guard"] }
 rquickjs = { version = "0.12.0", features = ["bindgen", "futures"] }
 syn = { version = "3.0.4", features = ["full"] }
 quote = "1.0.47"
-ygopro_cdb_reader = { version = "0.1.6", features = ["bincode"] }
+ygopro_cdb_reader = { version = "0.1.7", features = ["bincode"] }
 ygopro_lflist_reader = { version = "0.1.0", features = ["bincode"] }
-ygopro-server = "0.1.5+3209cd866a"
-ygopro-yrp-decoding = "0.1.3+3209cd866a"
+ygopro-server = "0.1.6"
+ygopro-yrp-decoding = "0.1.4"
 windbot-rs = { git = "https://github.com/jwyxym/windbot.git", branch = "windbot-rs" }
 
 ygopro3_api = { path = "./crates/ygopro3_api", default-features = false }
@@ -67,6 +67,7 @@ ygopro3_room = { path = "./crates/ygopro3_room" }
 ygopro3_server_list = { path = "./crates/ygopro3_server_list" }
 ygopro3_scripts = { path = "./crates/ygopro3_scripts" }
 ygopro3_sound = { path = "./crates/ygopro3_sound" }
+ygopro3_spine = { path = "./crates/ygopro3_spine" }
 ygopro3_strings = { path = "./crates/ygopro3_strings" }
 ygopro3_system = { path = "./crates/ygopro3_system" }
 ygopro3_windbot = { path = "./crates/ygopro3_windbot" }
@@ -99,6 +100,7 @@ members = [
 	"crates/ygopro3_server_list",
 	"crates/ygopro3_scripts",
 	"crates/ygopro3_sound",
+	"crates/ygopro3_spine",
 	"crates/ygopro3_strings",
 	"crates/ygopro3_system",
 	"crates/ygopro3_windbot",

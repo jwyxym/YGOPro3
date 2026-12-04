@@ -18,6 +18,7 @@ import Ja_JP from './language/Ja-JP';
 import Ko_KR from './language/Ko-KR';
 import YGOPRO_STR from './language/string';
 import listenner from './listen';
+import { Spine } from './invoke/type';
 
 const track = async <T>(promise : Promise<T>): Promise<T> => {
 	const result = await promise;
@@ -254,8 +255,9 @@ class Game {
 			const code = (data >> 4) & this.max_card_id;
 			const offset = data & 0xf;
 			const card =  mainGame.get.card(code);
-			return card === this.unknown ? this.get.text(I18N_KEYS.UNKNOW)
-				: this.replace(card.hint[offset], replace);
+			const hint = card.hint[offset];
+			return card === this.unknown || !hint ? this.get.text(I18N_KEYS.UNKNOW)
+				: this.replace(hint, replace);
 		},
 		location : (loc : number) : string => {
 			const locs = new Map([
@@ -282,7 +284,8 @@ class Game {
 		counter : (counter : number) : string => {
 			return this.get.textures(CONSTANT.KEYS.COUNTER, counter) as string | undefined
 				?? this.get.textures(CONSTANT.KEYS.COUNTER, 0) as string;
-		}
+		},
+		spine : async (id : number | string) : Promise<Spine | undefined> => invoke.game.get_spine(Number(id))
 	};
 
 	clear = () : void => {
@@ -341,18 +344,28 @@ class Game {
 				return this.chk.result.game;
 			},
 			superpre : async () : Promise<boolean> => {
-				const time = await fetch(CONSTANT.URL.SUPER_PRE_VERSION, {
-					method: 'GET',
-				});
-				if (time.ok) {
-					const date = new Date(Number((await time.text()).trim()) * 1000);
+				const controller : AbortController = new AbortController();
+				const timer : ReturnType<typeof setTimeout> = setTimeout(() : void => controller.abort(), 15000);
+				try {
+					const time : Response = await fetch(CONSTANT.URL.SUPER_PRE_VERSION, {
+						method : 'GET',
+						signal : controller.signal
+					});
+					if (!time.ok) throw new Error(`HTTP ${time.status}`);
+					const text : string = (await time.text()).trim();
+					const timestamp : number = Number(text);
+					if (!text || !Number.isFinite(timestamp) || timestamp <= 0)
+						throw new Error();
+					const date : Date = new Date(timestamp * 1000);
+					if (!Number.isFinite(date.getTime())) throw new Error();
 					if (await invoke.ypk.exists('ygopro-super-pre.ypk')) {
-						const local = await invoke.game.time(['expansions', 'ygopro-super-pre.ypk']);
-						if (local)
-							return local >= date;
+						const local : Date | undefined = await invoke.game.time(['expansions', 'ygopro-super-pre.ypk']);
+						if (local) return local >= date;
 					}
+					return false;
+				} finally {
+					clearTimeout(timer);
 				}
-				return false;
 			},
 		}
 	};

@@ -65,6 +65,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ahash"
+version = "0.8.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
+dependencies = [
+ "cfg-if",
+ "getrandom 0.4.2",
+ "once_cell",
+ "version_check",
+ "zerocopy",
+]
+
+[[package]]
 name = "aho-corasick"
 version = "0.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -196,7 +209,7 @@ version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fb5dfbc6d8d2675589ccbe4d0fd61df2419075625f8c1a62325e718e2b0049f9"
 dependencies = [
- "hashbrown 0.15.5",
+ "hashbrown 0.14.5",
 ]
 
 [[package]]
@@ -2512,6 +2525,10 @@ name = "hashbrown"
 version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1"
+dependencies = [
+ "ahash",
+ "allocator-api2",
+]
 
 [[package]]
 name = "hashbrown"
@@ -2519,8 +2536,6 @@ version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
 dependencies = [
- "allocator-api2",
- "equivalent",
  "foldhash 0.1.5",
 ]
 
@@ -6588,6 +6603,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "system-resolver"
+version = "0.2.6"
+source = "git+https://github.com/jwyxym/hclient.git#f5919c617489bd3acc2ef7e1ab81bfea187b2366"
+dependencies = [
+ "thiserror 2.0.16",
+ "windows-strings 0.100.0",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "tao"
 version = "0.37.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8436,7 +8461,7 @@ checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
 [[package]]
 name = "windbot-rs"
 version = "0.1.0"
-source = "git+https://github.com/jwyxym/windbot.git?branch=windbot-rs#6a241758caef1438867f0208a5c28326d26fb1a7"
+source = "git+https://github.com/jwyxym/windbot.git?branch=windbot-rs#b2fcbc26429dd7a317152a21f833cb2dbff4dc37"
 dependencies = [
  "serde_json",
  "ygopro_cdb_reader",
@@ -9214,9 +9239,9 @@ dependencies = [
 
 [[package]]
 name = "ygopro"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b335150ed1f208e94cddae31934814969d1c301d71ae2feb712c9d1a82f2d03"
+checksum = "1221697fedc866de71e0886ef1cb4dcf91e3719d1fd0582e28e72dc5104a14a7"
 dependencies = [
  "anymap3",
  "arc-swap",
@@ -9248,9 +9273,9 @@ dependencies = [
 
 [[package]]
 name = "ygopro-core-wrapper"
-version = "0.2.0+3209cd866a"
+version = "0.2.1+5b97f8c4fb"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1ea03477e6dcb552ed3a1295c69c4b0b89eaad0a764dd5e6c27b705b2f91761"
+checksum = "2a6cace6377394d21b1fd09737bc43159e52f88da249effc1173bd2a97b772fd"
 dependencies = [
  "cc",
  "glob",
@@ -9264,9 +9289,9 @@ dependencies = [
 
 [[package]]
 name = "ygopro-data"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fb009cfee8da458e3e8d24c8860f1d42dc539fca148f43ecc2d0920a051a8e4"
+checksum = "1f830cc101bcd63334d6d3d9db576136a0e9f98a968c9e4ae0ef90dedb7d4609"
 dependencies = [
  "binrw",
  "bitflags 2.13.1",
@@ -9313,9 +9338,9 @@ dependencies = [
 
 [[package]]
 name = "ygopro-server"
-version = "0.1.5+3209cd866a"
+version = "0.1.6+5b97f8c4fb"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "96358c9ca0504d17470fdc06c30fcd482263f6fec654eae0c960853a3476cc84"
+checksum = "360d6b64895c5c12245ff5316a85bf3f05156d7b292d0d33145d88a42800869d"
 dependencies = [
  "parking_lot",
  "tokio",
@@ -9327,9 +9352,9 @@ dependencies = [
 
 [[package]]
 name = "ygopro-yrp-decoding"
-version = "0.1.3+3209cd866a"
+version = "0.1.4+5b97f8c4fb"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e26a31c3fac18e4010377a7a4af8f4007281d47c1febc23547841a079f4b767"
+checksum = "904108cd0230ca06e97adcf1aca60c99f4f61d3f94e91fff39f6ca0a05231af1"
 dependencies = [
  "anyhow",
  "binrw",
@@ -9365,6 +9390,7 @@ dependencies = [
  "ygopro3_network",
  "ygopro3_p2p",
  "ygopro3_plugin",
+ "ygopro3_spine",
  "ygopro3_windbot",
  "ygopro3_ypk",
  "ygopro3_yrp",
@@ -9462,6 +9488,7 @@ dependencies = [
  "ygopro3_scripts",
  "ygopro3_server_list",
  "ygopro3_sound",
+ "ygopro3_spine",
  "ygopro3_strings",
  "ygopro3_system",
  "ygopro3_zip",
@@ -9509,6 +9536,7 @@ dependencies = [
  "content_disposition",
  "futures",
  "serde",
+ "system-resolver",
  "tauri",
  "tokio",
  "trust-dns-resolver",
@@ -9604,6 +9632,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ygopro3_spine"
+version = "0.1.0"
+dependencies = [
+ "basic-toml",
+ "serde",
+ "ygopro3_fs",
+]
+
+[[package]]
 name = "ygopro3_strings"
 version = "0.1.0"
 dependencies = [
@@ -9670,9 +9707,9 @@ dependencies = [
 
 [[package]]
 name = "ygopro_cdb_reader"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16770d4566c7cce748c167620c3bc774f47a92a217837a6b7f1ff10ddaa69b0a"
+checksum = "7272916ee24c3191e1d0acaa2184c018054b32d21185c02eb1ebdc788f84a358"
 dependencies = [
  "bincode",
  "libsqlite3-sys",
