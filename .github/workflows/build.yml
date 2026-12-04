@@ -154,7 +154,7 @@ jobs:
 
     - name: Write Tauri Config
       run: |
-        npm run json:build android 2026.09.24
+        npm run json:build android 2026.11.30
 
     - name: NPM Init
       run: |
@@ -272,7 +272,7 @@ jobs:
     - name: Write Tauri Config
       shell: cmd
       run: |
-        npm run json:build windows 2026.09.24
+        npm run json:build windows 2026.11.30
 
     - name: NPM Init
       run: |
@@ -377,7 +377,7 @@ jobs:
 
     - name: Write Tauri Config
       run: |
-        npm run json:build macos 2026.09.24
+        npm run json:build macos 2026.11.30
 
     - name: NPM Init
       run: |
@@ -508,7 +508,7 @@ jobs:
 
     - name: Write Tauri Config
       run: |
-        npm run json:build linux 2026.09.24 ${{ matrix.bundle }}
+        npm run json:build linux 2026.11.30 ${{ matrix.bundle }}
 
     - name: NPM Init
       run: |
