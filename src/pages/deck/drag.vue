@@ -22,6 +22,15 @@
 			<div
 				ref = 'group'
 				:id = 'item.name'
+				@touchstart = 'touch.start'
+				@touchmove = 'touch.move'
+				@touchend = 'touch.end'
+				@touchcancel = 'touch.end'
+				@pointerdown = 'mouse.start'
+				@pointermove = 'mouse.move'
+				@pointerup = 'mouse.end'
+				@pointercancel = 'mouse.cancel'
+				@dragstart.capture = 'mouse.dragstart'
 				@dragstart = 'drag.start($event)'
 				@dragenter = "drag.enter($event, item.name as 'main' | 'extra' | 'side')"
 				@dragover.prevent = 'drag.scroll($event)'
@@ -65,6 +74,7 @@
 		list : undefined as HTMLDivElement | undefined,
 		image : undefined as HTMLDivElement | undefined,
 		on : undefined as undefined | number,
+		scroll_direction : 0 as -1 | 0 | 1,
 		err : false,
 		set_image : function (e : DragEvent, card : HTMLDivElement) {
 			if (!e.dataTransfer)
@@ -109,10 +119,7 @@
 			if (!this.card)
 				return;
 			window.removeEventListener('dragover', this.scroll);
-			if (this.on) {
-				clearInterval(this.on);
-				this.on = undefined;
-			}
+			this.stop_scroll();
 			this.image?.remove();
 			this.image = undefined;
 			if (props.del && !group.value!.some(i => {
@@ -133,24 +140,25 @@
 			this.err = false;
 			page.flush();
 		},
-		scroll : (e : DragEvent) : void => {
+		stop_scroll : () : void => {
+			if (drag.on !== undefined) clearInterval(drag.on);
+			drag.on = undefined;
+			drag.scroll_direction = 0;
+		},
+		scroll : (e : DragEvent) : void => drag.scroll_at(e.clientY),
+		scroll_at : (y : number) : void => {
 			if (!deck.value)
 				return;
-			const rect = deck.value.getBoundingClientRect();
-			if (e.clientY > rect.bottom && !drag.on) {
-				deck.value.scrollTop += window.innerHeight;
-				drag.on = setInterval(() => {
-					deck.value!.scrollTop += window.innerHeight;
-				}, 400) as any as number;
-			} else if (e.clientY < rect.top && !drag.on) {
-				deck.value.scrollTop -= window.innerHeight;
-				drag.on = setInterval(() => {
-					deck.value!.scrollTop -= window.innerHeight;
-				}, 400) as any as number;
-			} else if (e.clientY >= rect.top && e.clientY <= rect.bottom && drag.on) {
-				clearInterval(drag.on);
-				drag.on = undefined;
-			}
+			const rect : DOMRect = deck.value.getBoundingClientRect();
+			const direction : -1 | 0 | 1 = y > rect.bottom ? 1 : y < rect.top ? -1 : 0;
+			if (direction === drag.scroll_direction) return;
+			drag.stop_scroll();
+			if (!direction) return;
+			drag.scroll_direction = direction;
+			deck.value.scrollTop += direction * window.innerHeight;
+			drag.on = window.setInterval(() : void => {
+				if (deck.value) deck.value.scrollTop += direction * window.innerHeight;
+			}, 400);
 		},
 		enter : function (e : DragEvent, name : 'main' | 'extra' | 'side') {
 			e.dataTransfer!.effectAllowed = 'move';
@@ -222,10 +230,15 @@
 			const card : Card = mainGame.get.card(is_element ? el.dataset.id! : el);
 			if (card.is_token())
 				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_CARD_TYPE));
+			const current_cards : Array<Array<HTMLDivElement>> = (group.value ?? []).map((list : HTMLDivElement) : Array<HTMLDivElement> =>
+				(Array.from(list.children) as Array<HTMLDivElement>).filter((item : HTMLDivElement) : boolean => !!item.dataset.id)
+			);
+			const index : number = name === 'main' ? 0 : name === 'extra' ? 1 : 2;
+			const section_add : number = is_element && current_cards[index]?.includes(el) ? 0 : 1;
 			const code = get_code(card);
 			let chk = 1;
 			let count = 0;
-			for (const group of cards) {
+			for (const group of current_cards) {
 				for (const item of group) {
 					if (is_element && item === el)
 						chk = 0;
@@ -237,24 +250,26 @@
 			if (count + chk > ct)
 				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_CARD_MAX, ct.toString()));
 
-			const genesys = chk * (props.lflist?.genesys ? props.lflist.get.glist(card.id) : 0);
-			if (props.lflist && (page.genesys + genesys > props.lflist.genesys))
+			const genesys : number = props.lflist?.genesys ? current_cards.flat()
+				.reduce((total : number, item : HTMLDivElement) : number => total + props.lflist!.get.glist(item.dataset.id!), 0)
+				+ chk * props.lflist.get.glist(card.id) : 0;
+			if (props.lflist && (genesys > props.lflist.genesys))
 				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_GENESYS_MAX, props.lflist.genesys));
 			switch (name) {
 				case 'main':
-					if (cards[0].length + chk > (mainGame.get.system(KEYS.SETTING_CT_DECK_MAIN) as number))
+					if ((current_cards[0]?.length ?? 0) + section_add > (mainGame.get.system(KEYS.SETTING_CT_DECK_MAIN) as number))
 						return err(mainGame.get.text(I18N_KEYS.DECK_RULE_DECK_MAX, mainGame.get.system(KEYS.SETTING_CT_DECK_MAIN) as number));
 					else if (card.is_ex())
 						return err(mainGame.get.text(I18N_KEYS.DECK_RULE_CARD_TYPE));
 					return ok;
 				case 'extra':
-					if (cards[1].length + chk > (mainGame.get.system(KEYS.SETTING_CT_DECK_EX) as number))
+					if ((current_cards[1]?.length ?? 0) + section_add > (mainGame.get.system(KEYS.SETTING_CT_DECK_EX) as number))
 						return err(mainGame.get.text(I18N_KEYS.DECK_RULE_DECK_MAX, mainGame.get.system(KEYS.SETTING_CT_DECK_EX) as number));
 					else if (!card.is_ex())
 						return err(mainGame.get.text(I18N_KEYS.DECK_RULE_CARD_TYPE));
 					return ok;
 				case 'side':
-					if (cards[2].length + chk > (mainGame.get.system(KEYS.SETTING_CT_DECK_SIDE) as number))
+					if ((current_cards[2]?.length ?? 0) + section_add > (mainGame.get.system(KEYS.SETTING_CT_DECK_SIDE) as number))
 						return err(mainGame.get.text(I18N_KEYS.DECK_RULE_DECK_MAX, mainGame.get.system(KEYS.SETTING_CT_DECK_SIDE) as number));
 					return ok;
 			}
@@ -279,16 +294,16 @@
 			this.count = cards.map((list : Array<HTMLDivElement>) : number => list.length);
 		},
 		callback : (i : HTMLDivElement) : void => {
+			i.addEventListener('pointerdown', (event : PointerEvent) : void => {
+				if (event.pointerType !== 'mouse' || event.button === 0)
+					emit('card', i.dataset.id!);
+			});
 			if (!__ANDROID__)
 				i.addEventListener('contextmenu', (e) => {
 					e.preventDefault();
 					card.remove(e.target);
 					page.flush();
 				});
-			i.addEventListener('click', (e) => {
-				e.preventDefault();
-				emit('card', i.dataset.id!)
-			});
 		}
 	});
 
@@ -300,10 +315,8 @@
 		x : 0,
 		y : 0,
 		active : false,
-		suppress : false,
 		start : function (event : TouchEvent) : void {
-			if (mainGame.get.system(KEYS.SETTING_CHK_DRAG_API)
-				|| touch.id !== undefined
+			if (touch.id !== undefined
 				|| event.touches.length !== 1
 			)
 				return;
@@ -314,6 +327,7 @@
 			if (!source || (!group.value?.some((list : HTMLDivElement) : boolean => list.contains(source))
 				&& !(owner && owner.contains(source) && source.closest('.card_list'))))
 				return;
+			if (mainGame.get.system(KEYS.SETTING_CHK_DRAG_API)) return;
 			const point : Touch = event.changedTouches[0];
 			touch.id = point.identifier;
 			touch.source = source;
@@ -328,7 +342,6 @@
 				document.body.appendChild(image);
 				touch.image = image;
 				touch.active = true;
-				touch.suppress = true;
 			}, 10);
 		},
 		move : function (event : TouchEvent) : void {
@@ -344,6 +357,7 @@
 			event.preventDefault();
 			touch.x = point.clientX;
 			touch.y = point.clientY;
+			drag.scroll_at(point.clientY);
 			if (touch.image) {
 				touch.image.style.left = `${touch.x}px`;
 				touch.image.style.top = `${touch.y}px`;
@@ -390,20 +404,14 @@
 			}
 			touch.reset();
 		},
-		click : function (event : MouseEvent) : void {
-			if (!touch.suppress) return;
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			touch.suppress = false;
-		},
 		reset : function () : void {
 			clearTimeout(this.timer);
+			drag.stop_scroll();
 			this.image?.remove();
 			this.image = undefined;
 			this.source = undefined;
 			this.id = undefined;
 			this.active = false;
-			if (this.suppress) setTimeout(() : void => { touch.suppress = false; }, 500);
 		}
 	};
 
@@ -422,14 +430,20 @@
 				preventDefault : () : void => event.preventDefault()
 			} as unknown as TouchEvent;
 		},
-		start : (event : MouseEvent) : void => {
-			if (event.button === 0) touch.start(mouse.event(event, 'touchstart'));
+		start : (event : PointerEvent) : void => {
+			if (event.pointerType !== 'mouse' || event.button !== 0) return;
+			touch.start(mouse.event(event, 'touchstart'));
+			if (touch.id === -1 && event.currentTarget instanceof Element)
+				event.currentTarget.setPointerCapture(event.pointerId);
 		},
-		move : (event : MouseEvent) : void => {
+		move : (event : PointerEvent) : void => {
 			if (touch.id === -1) touch.move(mouse.event(event, 'touchmove'));
 		},
-		end : (event : MouseEvent) : void => {
+		end : (event : PointerEvent) : void => {
 			if (event.button === 0 && touch.id === -1) touch.end(mouse.event(event, 'touchend'));
+		},
+		cancel : (event : PointerEvent) : void => {
+			if (touch.id === -1) touch.end(mouse.event(event, 'touchcancel'));
 		},
 		dragstart : (event : DragEvent) : void => {
 			const target : HTMLElement | null = event.target instanceof HTMLElement ? event.target : null;
@@ -450,15 +464,6 @@
 	});
 
 	onMounted(async () => {
-		window.addEventListener('touchstart', touch.start, { passive : true });
-		window.addEventListener('touchmove', touch.move, { passive : false });
-		window.addEventListener('touchend', touch.end);
-		window.addEventListener('touchcancel', touch.end);
-		window.addEventListener('click', touch.click, true);
-		window.addEventListener('mousedown', mouse.start);
-		window.addEventListener('mousemove', mouse.move);
-		window.addEventListener('mouseup', mouse.end);
-		window.addEventListener('dragstart', mouse.dragstart, true);
 		await mainGame.load.pic(props.deck);
 		const width = (props.width - 4) / props.count;
 		const height = width * 1.45;
@@ -470,15 +475,6 @@
 	});
 	onUnmounted(() : void => {
 		touch.reset();
-		window.removeEventListener('touchstart', touch.start);
-		window.removeEventListener('touchmove', touch.move);
-		window.removeEventListener('touchend', touch.end);
-		window.removeEventListener('touchcancel', touch.end);
-		window.removeEventListener('click', touch.click, true);
-		window.removeEventListener('mousedown', mouse.start);
-		window.removeEventListener('mousemove', mouse.move);
-		window.removeEventListener('mouseup', mouse.end);
-		window.removeEventListener('dragstart', mouse.dragstart, true);
 	});
 
 	const emit = defineEmits<{
@@ -492,6 +488,13 @@
 		to_deck : (name : string) => Deck;
 		dragstart : (target : DragEvent) => void;
 		dragend : (target : DragEvent) => void;
+		touchstart : (event : TouchEvent) => void;
+		touchmove : (event : TouchEvent) => void;
+		touchend : (event : TouchEvent) => void;
+		pointerdown : (event : PointerEvent) => void;
+		pointermove : (event : PointerEvent) => void;
+		pointerup : (event : PointerEvent) => void;
+		pointercancel : (event : PointerEvent) => void;
 		add : (code : string | number) => void;
 	}>({
 		sort : () : void => {
@@ -556,6 +559,8 @@
 			name : name
 		}),
 		dragstart : (e) => {
+			mouse.dragstart(e);
+			if (e.defaultPrevented) return;
 			const target = e.target as HTMLElement;
 			const source = target.closest('.ygopro3__deck__card') as HTMLDivElement | null;
 			if (!source)
@@ -579,6 +584,13 @@
 			drag.start(e, copy, undefined, source);
 		},
 		dragend : (e) => drag.end(e),
+		touchstart : touch.start,
+		touchmove : touch.move,
+		touchend : touch.end,
+		pointerdown : mouse.start,
+		pointermove : mouse.move,
+		pointerup : mouse.end,
+		pointercancel : mouse.cancel,
 		add : (code : string | number) => {
 			const c = mainGame.get.card(code);
 			let deck : 0 | 1 | 2;
