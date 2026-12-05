@@ -27,6 +27,14 @@
 			ref = 'list'
 			class = 'no-scrollbar'
 			@scroll = 'page.scroll'
+			@touchstart = "emit('touchstart', $event)"
+			@touchmove = "emit('touchmove', $event)"
+			@touchend = "emit('touchend', $event)"
+			@touchcancel = "emit('touchend', $event)"
+			@pointerdown = "emit('pointerdown', $event)"
+			@pointermove = "emit('pointermove', $event)"
+			@pointerup = "emit('pointerup', $event)"
+			@pointercancel = "emit('pointercancel', $event)"
 			@dragstart = "emit('dragstart', $event)"
 			@dragend = "emit('dragend', $event)"
 		/>
@@ -88,9 +96,9 @@
 							e.preventDefault();
 							emit('add', i.dataset.id!)
 						});
-					i.addEventListener('click', (e) => {
-						e.preventDefault();
-						emit('card', i.dataset.id!)
+					i.addEventListener('pointerdown', (event : PointerEvent) : void => {
+						if (event.pointerType !== 'mouse' || event.button === 0)
+							emit('card', i.dataset.id!);
 					});
 				}
 			);
@@ -162,6 +170,13 @@
 		exit : [];
 		dragstart : [e : DragEvent];
 		dragend : [e : DragEvent];
+		touchstart : [event : TouchEvent];
+		touchmove : [event : TouchEvent];
+		touchend : [event : TouchEvent];
+		pointerdown : [event : PointerEvent];
+		pointermove : [event : PointerEvent];
+		pointerup : [event : PointerEvent];
+		pointercancel : [event : PointerEvent];
 		add : [code : number | string];
 		search : [];
 		'update:desc' : [desc : Array<string>];

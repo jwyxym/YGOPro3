@@ -44,6 +44,13 @@
 			@add = 'page.el?.add($event)'
 			@dragstart = 'page.el?.dragstart($event)'
 			@dragend = 'page.el?.dragend($event)'
+			@touchstart = 'page.el?.touchstart($event)'
+			@touchmove = 'page.el?.touchmove($event)'
+			@touchend = 'page.el?.touchend($event)'
+			@pointerdown = 'page.el?.pointerdown($event)'
+			@pointermove = 'page.el?.pointermove($event)'
+			@pointerup = 'page.el?.pointerup($event)'
+			@pointercancel = 'page.el?.pointercancel($event)'
 			@search = 'page.search = true'
 
 			v-model:desc = 'page.desc'
