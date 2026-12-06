@@ -304,7 +304,6 @@ const I18N_KEYS = {
 	INIT_GAME_UPDATE : 0,
 	INIT_SUPER_PRE_LATEST : 0,
 	INIT_SUPER_PRE_UPDATE : 0,
-	SETTING_CHK_DRAG_API : 0,
 };
 
 Object.entries(I18N_KEYS).forEach((i, v) => {

@@ -34,7 +34,7 @@
 	</div>
 </template>
 <script setup lang = 'ts'>
-	import { nextTick, onMounted, onUnmounted, reactive, useTemplateRef, watch, type TemplateRef } from 'vue';
+	import { nextTick, onMounted, reactive, useTemplateRef, watch, type TemplateRef } from 'vue';
 
 	import mainGame from '@/script/game';
 	import LFList from '@/script/lflist';
@@ -292,173 +292,12 @@
 		}
 	});
 
-	const touch = {
-		id : undefined as number | undefined,
-		timer : undefined as ReturnType<typeof setTimeout> | undefined,
-		source : undefined as HTMLDivElement | undefined,
-		image : undefined as HTMLDivElement | undefined,
-		x : 0,
-		y : 0,
-		active : false,
-		suppress : false,
-		start : function (event : TouchEvent) : void {
-			if (mainGame.get.system(KEYS.SETTING_CHK_DRAG_API)
-				|| touch.id !== undefined
-				|| event.touches.length !== 1
-			)
-				return;
-			const target : HTMLElement | null = event.target instanceof HTMLElement
-				? event.target : null;
-			const source : HTMLDivElement | null = target?.closest('.ygopro3__deck__card') ?? null;
-			const owner : HTMLElement | null = deck.value?.closest('main.deck') ?? null;
-			if (!source || (!group.value?.some((list : HTMLDivElement) : boolean => list.contains(source))
-				&& !(owner && owner.contains(source) && source.closest('.card_list'))))
-				return;
-			const point : Touch = event.changedTouches[0];
-			touch.id = point.identifier;
-			touch.source = source;
-			touch.x = point.clientX;
-			touch.y = point.clientY;
-			touch.timer = setTimeout(() : void => {
-				if (!touch.source || touch.id === undefined)
-					return;
-				const rect : DOMRect = touch.source.getBoundingClientRect();
-				const image : HTMLDivElement = touch.source.cloneNode(true) as HTMLDivElement;
-				image.style.cssText += `;position:fixed;z-index:10000;pointer-events:none;left:${touch.x}px;top:${touch.y}px;width:${rect.width}px;height:${rect.height}px;transform:translate(-50%,-50%);opacity:0.85`;
-				document.body.appendChild(image);
-				touch.image = image;
-				touch.active = true;
-				touch.suppress = true;
-			}, 10);
-		},
-		move : function (event : TouchEvent) : void {
-			const point : Touch | undefined = Array.from(event.changedTouches)
-				.find((item : Touch) : boolean => item.identifier === touch.id);
-			if (!point)
-				return;
-			if (!touch.active) {
-				if (Math.hypot(point.clientX - touch.x, point.clientY - touch.y) > 8)
-					touch.reset();
-				return;
-			}
-			event.preventDefault();
-			touch.x = point.clientX;
-			touch.y = point.clientY;
-			if (touch.image) {
-				touch.image.style.left = `${touch.x}px`;
-				touch.image.style.top = `${touch.y}px`;
-			}
-		},
-		end : function (event : TouchEvent) : void {
-			const point : Touch | undefined = Array.from(event.changedTouches)
-				.find((item : Touch) : boolean => item.identifier === touch.id);
-			if (!point)
-				return;
-			if (touch.active && touch.source && event.type !== 'touchcancel') {
-				const list : HTMLDivElement | undefined = group.value?.find((item : HTMLDivElement) : boolean => {
-					const rect : DOMRect = item.getBoundingClientRect();
-					return point.clientX >= rect.left && point.clientX <= rect.right && point.clientY >= rect.top && point.clientY <= rect.bottom;
-				});
-				const original : boolean = !!group.value?.some((item : HTMLDivElement) : boolean => item.contains(touch.source!));
-				if (list) {
-					const card_element : HTMLDivElement = original ? touch.source : touch.source.cloneNode(true) as HTMLDivElement;
-					if (!original) {
-						const width : number = (props.width - 24) / props.count;
-						card_element.style.width = `${width}px`;
-						card_element.style.height = `${width * 1.45}px`;
-						if (card_element.children[0] instanceof HTMLElement) {
-							card_element.children[0].style.width = `${width * 0.4}px`;
-							card_element.children[0].style.height = `${width * 0.4}px`;
-							card_element.children[0].style.opacity = '0';
-						}
-						page.callback(card_element);
-						card.count([card_element], props.lflist);
-					}
-					const result : [string, string] = drag.check(card_element, list.id as 'main' | 'extra' | 'side');
-					if (result[1]) toast.error(result[1]);
-					else {
-						const element : Element | null = document.elementFromPoint(point.clientX, point.clientY);
-						const target : HTMLDivElement | null = element?.closest('.ygopro3__deck__card') ?? null;
-						if (target !== card_element)
-							list.insertBefore(card_element, target && target.parentElement === list ? target : null);
-						page.flush();
-					}
-				} else if (original && props.del) {
-					touch.source.remove();
-					page.flush();
-				}
-			}
-			touch.reset();
-		},
-		click : function (event : MouseEvent) : void {
-			if (!touch.suppress) return;
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			touch.suppress = false;
-		},
-		reset : function () : void {
-			clearTimeout(this.timer);
-			this.image?.remove();
-			this.image = undefined;
-			this.source = undefined;
-			this.id = undefined;
-			this.active = false;
-			if (this.suppress) setTimeout(() : void => { touch.suppress = false; }, 500);
-		}
-	};
-
-	const mouse = {
-		event : (event : MouseEvent, type : string) : TouchEvent => {
-			const point : { identifier : number; clientX : number; clientY : number; } = {
-				identifier : -1,
-				clientX : event.clientX,
-				clientY : event.clientY
-			};
-			return {
-				type : type,
-				target : event.target,
-				touches : [point],
-				changedTouches : [point],
-				preventDefault : () : void => event.preventDefault()
-			} as unknown as TouchEvent;
-		},
-		start : (event : MouseEvent) : void => {
-			if (event.button === 0) touch.start(mouse.event(event, 'touchstart'));
-		},
-		move : (event : MouseEvent) : void => {
-			if (touch.id === -1) touch.move(mouse.event(event, 'touchmove'));
-		},
-		end : (event : MouseEvent) : void => {
-			if (event.button === 0 && touch.id === -1) touch.end(mouse.event(event, 'touchend'));
-		},
-		dragstart : (event : DragEvent) : void => {
-			const target : HTMLElement | null = event.target instanceof HTMLElement ? event.target : null;
-			const source : HTMLDivElement | null = target?.closest('.ygopro3__deck__card') ?? null;
-			const owner : HTMLElement | null = deck.value?.closest('main.deck') ?? null;
-			const in_deck : boolean = !!source && (!!group.value?.some((list : HTMLDivElement) : boolean => list.contains(source))
-				|| !!(owner && owner.contains(source) && source.closest('.card_list')));
-			if (touch.active || (in_deck && !mainGame.get.system(KEYS.SETTING_CHK_DRAG_API))) {
-				event.preventDefault();
-				event.stopImmediatePropagation();
-			} else if (touch.id === -1) touch.reset();
-		}
-	};
-
 	watch(() : LFList | undefined => props.lflist, (n : LFList | undefined) : void => {
 		card.count(cards.flat(), n);
 		page.flush();
 	});
 
 	onMounted(async () => {
-		window.addEventListener('touchstart', touch.start, { passive : true });
-		window.addEventListener('touchmove', touch.move, { passive : false });
-		window.addEventListener('touchend', touch.end);
-		window.addEventListener('touchcancel', touch.end);
-		window.addEventListener('click', touch.click, true);
-		window.addEventListener('mousedown', mouse.start);
-		window.addEventListener('mousemove', mouse.move);
-		window.addEventListener('mouseup', mouse.end);
-		window.addEventListener('dragstart', mouse.dragstart, true);
 		await mainGame.load.pic(props.deck);
 		const width = (props.width - 4) / props.count;
 		const height = width * 1.45;
@@ -467,18 +306,6 @@
 		card.count(cards.flat(), props.lflist);
 		await nextTick();
 		page.flush();
-	});
-	onUnmounted(() : void => {
-		touch.reset();
-		window.removeEventListener('touchstart', touch.start);
-		window.removeEventListener('touchmove', touch.move);
-		window.removeEventListener('touchend', touch.end);
-		window.removeEventListener('touchcancel', touch.end);
-		window.removeEventListener('click', touch.click, true);
-		window.removeEventListener('mousedown', mouse.start);
-		window.removeEventListener('mousemove', mouse.move);
-		window.removeEventListener('mouseup', mouse.end);
-		window.removeEventListener('dragstart', mouse.dragstart, true);
 	});
 
 	const emit = defineEmits<{

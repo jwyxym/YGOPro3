@@ -185,7 +185,6 @@ En_US[I18N_KEYS.SETTING_CHK_P2P] = 'Enable P2P for local hosting';
 En_US[I18N_KEYS.SETTING_CHK_SPINE] = 'Spine animations';
 En_US[I18N_KEYS.SETTING_P2P_SERVER] = 'P2P relay server address';
 En_US[I18N_KEYS.SETTING_CHK_SWAP_BUTTON] = 'Confirm Button on Left';
-En_US[I18N_KEYS.SETTING_CHK_DRAG_API] = 'Use native drag-and-drop API';
 En_US[I18N_KEYS.SETTING_CHK_HIDDEN_NAME] = 'Hide Player Names';
 En_US[I18N_KEYS.SETTING_CHK_HIDDEN_CHAT] = 'Hide Chat Content';
 En_US[I18N_KEYS.SETTING_CHK_PLUGIN_GET] = 'Allow plugins to use GET requests';

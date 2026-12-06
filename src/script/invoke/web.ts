@@ -236,7 +236,6 @@ class Invoke extends BaseInvoke {
 							bool.set(i, false);
 					});
 				[
-					CONSTANT.KEYS.SETTING_CHK_DRAG_API,
 					CONSTANT.KEYS.SETTING_CHK_DELETE_YPK,
 					CONSTANT.KEYS.SETTING_CHK_DELETE_REPLAY,
 					CONSTANT.KEYS.SETTING_CHK_DELETE_DECK,
