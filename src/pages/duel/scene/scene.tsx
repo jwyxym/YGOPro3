@@ -79,7 +79,7 @@ class _Duel {
 
 		this.scene.add(new THREE.AmbientLight('white', 1));
 		this.element!.appendChild(this.renderer.domElement);
-		this.summon_ani.mount(this.renderer.domElement);
+		this.summon_ani.mount(document.body, true);
 		const frame = mainGame.get.system(KEYS.SETTING_FRAME) as number;
 		if (frame)
 			this.interval = 1000 / frame;

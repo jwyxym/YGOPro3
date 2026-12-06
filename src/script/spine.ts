@@ -15,17 +15,18 @@ class Spine {
 	finish ?: (() => void);
 	resize ?: ResizeObserver;
 
-	mount = (parent : HTMLElement) : void => {
+	mount = (parent : HTMLElement, fullscreen : boolean = false) : void => {
 		if (__SPINE__) {
 			if (!mainGame.get.system(KEYS.SETTING_CHK_SPINE))
 				return;
 			this.destroy();
 			const host : HTMLDivElement = document.createElement('div');
 			host.className = 'ygopro3__summon-spine';
+			host.classList.toggle('is-fullscreen', fullscreen);
 			host.setAttribute('aria-hidden', 'true');
 			Object.assign(host.style, {
-				position: 'absolute', inset: '0', pointerEvents: 'none',
-				zIndex: '5', overflow: 'hidden',
+				position: fullscreen ? 'fixed' : 'absolute', inset: '0', pointerEvents: 'none',
+				zIndex: fullscreen ? '2147483647' : '5', overflow: 'hidden',
 			});
 			parent.appendChild(host);
 			this.host = host;
@@ -51,6 +52,7 @@ class Spine {
 				this.monster = undefined;
 				this.info?.remove();
 				this.info = undefined;
+				this.host?.classList.remove('is-playing');
 				this.app?.stop();
 				if (this.app) this.app.canvas.style.visibility = 'hidden';
 				this.finish = undefined;
@@ -113,6 +115,7 @@ class Spine {
 		layout();
 		this.app.canvas.style.visibility = 'visible';
 		this.app.start();
+		this.host?.classList.add('is-playing');
 		this.show_info(code);
 		monster.state.setAnimation(0, animation, loop);
 		if (!loop)
