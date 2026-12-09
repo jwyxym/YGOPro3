@@ -28,6 +28,7 @@ const FRAME = [
 
 const URL = {
 	DECK_SHARE : 'http://deck.ourygo.top',
+	GET_DECK : 'https://eo-api.get-deck.com',
 	LFLIST : 'https://sapi.moecube.com:444/cdn/ygopro-database/zh-CN/lflist.conf',
 	STRINGS : 'https://sapi.moecube.com:444/cdn/ygopro-database/zh-CN/strings.conf',
 	CDB : 'https://sapi.moecube.com:444/cdn/ygopro-database/zh-CN/cards.cdb',

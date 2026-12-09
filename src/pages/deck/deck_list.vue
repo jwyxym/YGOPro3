@@ -7,13 +7,13 @@
 						<Input
 							:placeholder = 'mainGame.get.text(I18N_KEYS.DECK_INPUT)'
 							variant = 'outlined'
-							@enter = 'input.confirm'
+							@enter = 'input.confirm()'
 							v-model = 'input.value'
 						/>
 						<div>
 							<Button
 								:content = 'mainGame.get.text(I18N_KEYS.CONFIRM)'
-								@click = 'input.confirm'
+								@click = 'input.confirm()'
 								:loading = 'input.loading'
 							/>
 							<Button
@@ -136,6 +136,26 @@
 	import * as CONSTANT from '@/script/constant';
 	import { file, copy } from '@/script/tauri';
 	import { I18N_KEYS } from '@/script/language/i18n';
+	import http from '@/script/http';
+
+	interface MD_Deck {
+		deck_code : string;
+		deck : {
+			monsters : Array<string>;
+			spells : Array<string>;
+			traps : Array<string>;
+			extra : Array<string>;
+		};
+		card_count : number;
+		created_at : number;
+	};
+
+	interface MD_Card {
+		cards : Record<string, {
+			konami_id : number;
+			password : number;
+		}>;
+	};
 
 	const page = reactive({
 		yolo : __YOLO__,
@@ -224,18 +244,52 @@
 	const input = reactive({
 		loading : false,
 		value : '',
-		confirm : () : void => {
-			if (input.value) {
-				const deck = input.value.startsWith(CONSTANT.URL.DECK_SHARE) ? Deck.fromYGOMobileDeckURL(input.value) : Deck.fromYdkString(input.value, true);
-				deck.main = deck.main.filter(i => mainGame.cards.has(i));
-				deck.extra = deck.extra.filter(i => mainGame.cards.has(i));
-				deck.side = deck.side.filter(i => mainGame.cards.has(i));
-				deck.is_new();
-				page.indeck(deck);
-			}
-			return input.clear();
+		confirm : async function () : Promise<void> {
+			let deck : Deck | undefined = undefined;
+			try {
+				this.loading = true;
+				if (this.value) {
+					if (this.value.length === 7) {
+							const md_deck = await http.get<MD_Deck>(`${CONSTANT.URL.GET_DECK}/deck/${this.value}`);
+							const body = JSON.stringify({
+								ids : [...new Set(md_deck.deck.monsters
+									.concat(md_deck.deck.spells)
+									.concat(md_deck.deck.traps)
+									.concat(md_deck.deck.extra)
+									.map(i => parseInt(i))
+								)]
+							});
+							const codes = await http.post<MD_Card>(
+								`${CONSTANT.URL.GET_DECK}/cards/query`,
+								body,
+								'json'
+							);
+							deck = new Deck({
+								name : this.value,
+								main : md_deck.deck.monsters
+									.concat(md_deck.deck.spells)
+									.concat(md_deck.deck.traps)
+									.map(i => codes.cards[i].password),
+								extra : md_deck.deck.extra
+									.map(i => codes.cards[i].password)
+							}, true);
+					} else {
+						deck = this.value.startsWith(CONSTANT.URL.DECK_SHARE)
+							? Deck.fromYGOMobileDeckURL(this.value)
+							: Deck.fromYdkString(this.value, true);
+						deck.main = deck.main.filter(i => mainGame.cards.has(i));
+						deck.extra = deck.extra.filter(i => mainGame.cards.has(i));
+						deck.side = deck.side.filter(i => mainGame.cards.has(i));
+						deck.is_new();
+					}
+				}
+			} finally {
+				page.indeck(deck ?? new Deck({}, true));
+				this.loading = false;
+				this.clear();
+			};
 		},
-		by_pic : async () => {
+		by_pic : async function () : Promise<void> {
 			const f = await file({
 				multiple: false,
 				directory: false,
@@ -245,14 +299,14 @@
 				}]
 			});
 			if (f) {
-				input.loading = true;
+				this.loading = true;
 				const deck = await recognizer.on(f);
 				await page.indeck(deck);
-				input.loading = false;
+				this.loading = false;
 			}
 		},
-		clear : () : void => {
-			input.value = '';
+		clear : function () : void {
+			this.value = '';
 		}
 	});
 
