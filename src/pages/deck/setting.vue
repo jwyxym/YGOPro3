@@ -117,9 +117,6 @@
 			}
 		}
 		.var-menu {
-			[media = 'mobile'] & {
-				transform: translateY(10px);
-			}
 			[media = 'pc'] & {
 				transform: translateY(3px);
 			}
