@@ -1,20 +1,13 @@
 import { defineComponent } from 'vue';
 import mainGame from '@/script/game';
 import { KEYS } from '@/script/constant';
+import './items.scss';
 
 const Pic  = defineComponent({
 	setup () {
-		return () => <div style = {{
-			'display' : 'flex',
-			'flex-direction' : 'column',
-			'align-items' : 'center',
-			'justify-content' : 'center'
-		}}>
+		return () => <div class = 'ygopro3__history__cover'>
 			<img
 				src = {mainGame.get.textures(KEYS.OTHER, KEYS.COVER) as string}
-				style = {{
-					'height' : '80%',
-				}}
 			/>
 		</div>;
 	},

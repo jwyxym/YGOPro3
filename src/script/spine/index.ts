@@ -1,9 +1,9 @@
 import type { Application } from 'pixi.js';
 import type { Spine as SpineV8 } from '@esotericsoftware/spine-pixi-v8';
-import mainGame from './game';
-import Card, { TYPE } from './card';
-import { Spine as Spine_Resource } from './invoke';
-import { KEYS } from './constant';
+import mainGame from '@/script/game';
+import Card, { TYPE } from '@/script/card';
+import { Spine as Spine_Resource } from '@/script/invoke';
+import { KEYS } from '@/script/constant';
 import './spine.scss';
 
 class Spine {

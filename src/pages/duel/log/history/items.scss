@@ -1,0 +1,57 @@
+.ygopro3__history__pic,
+.ygopro3__history__cover,
+.ygopro3__history__avatar {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.ygopro3__history__pic > img,
+.ygopro3__history__cover > img {
+	height: 80%;
+}
+
+.ygopro3__history__pic > img {
+	transform: initial;
+	&.is-defense {
+		transform: rotate(-90deg);
+	}
+}
+
+.ygopro3__history__avatar__content {
+	width: 100%;
+	height: 80%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ygopro3__history__number {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 2em;
+}
+
+.ygopro3__history__desc {
+	display: flex;
+	font-size: 1.5em;
+	justify-content: center;
+	align-items: center;
+	white-space: pre-wrap;
+	&.is-start {
+		justify-content: flex-start;
+	}
+}
+
+.ygopro3__history__cards {
+	position: relative;
+	> img {
+		position: absolute;
+		height: calc(100% - 30px);
+		left: 0;
+		top: 50%;
+		transform: translate(var(--card-offset), -50%);
+	}
+}

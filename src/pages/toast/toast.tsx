@@ -1,6 +1,7 @@
 import { defineComponent, reactive } from 'vue';
 import PQueue from 'p-queue';
 import { prepare, layout } from '@chenglou/pretext';
+import './toast.scss';
 
 type HintType = 'info' | 'warn' | 'err';
 type HintStatus = 'unshow' | 'show' | 'leave';

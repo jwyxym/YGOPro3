@@ -2,6 +2,7 @@ import { defineComponent } from 'vue';
 import mainGame from '@/script/game';
 import { I18N_KEYS } from '@/script/language/i18n';
 import { PHASE } from '@/pages/duel/ygo-protocol/network';
+import './phase.scss';
 
 class _Phase {
 	element : HTMLDivElement | null = null;
@@ -27,7 +28,7 @@ class _Phase {
 		if (!element) return;
 		this.animation?.cancel();
 		element.textContent = this.map.get(phase) ?? '';
-		element.style.background = `linear-gradient(to right, ${tp ? 'red' : 'blue'}, transparent)`;
+		element.classList.toggle('is-opponent', !!tp);
 		const animation : Animation = element.animate([
 			{ opacity : 0, visibility : 'visible', transform : 'translate(-50%, calc(-50% + 12px))', offset : 0 },
 			{ opacity : 1, visibility : 'visible', transform : 'translate(-50%, -50%)', offset : 0.375 },
@@ -55,27 +56,7 @@ const Phase = defineComponent({
 	setup () {
 		return () => <div
 			ref = {(el) => phase.set_element(el as HTMLDivElement | null)}
-			style = {{
-				'width' : '1000px',
-				'opacity' : '0',
-				'visibility' : 'hidden',
-				'pointer-events' : 'none',
-				'color' : 'white',
-				'position' : 'fixed',
-				'left' : '50%',
-				'top' : '50%',
-				'font-size' : '102px',
-				'transform' : 'translate(-50%, -50%)',
-				'z-index' : '10',
-				'font-weight' : '900',
-				'font-style' : 'italic',
-				'display' : 'grid',
-				'justify-content' : 'center',
-				'justify-items' : 'center',
-				'align-content' : 'center',
-				'align-items' : 'center',
-				'white-space' : 'nowrap'
-			}}
+			class = 'ygopro3__duel__phase'
 		>
 		</div>;
 	},

@@ -1,6 +1,7 @@
 import { defineComponent, PropType } from 'vue';
 import { POS } from '@/pages/duel/ygo-protocol/network';
 import mainGame from '@/script/game';
+import './items.scss';
 
 const Pic  = defineComponent({
 	emits : {
@@ -17,18 +18,10 @@ const Pic  = defineComponent({
 		}
 	},
 	setup (props, { emit }) {
-		return () => <div style = {{
-			'display' : 'flex',
-			'flex-direction' : 'column',
-			'align-items' : 'center',
-			'justify-content' : 'center'
-		}}>
+		return () => <div class = 'ygopro3__history__pic'>
 			<img
 				src = {props.id ?  mainGame.get.card(props.id).pic : mainGame.back.pic}
-				style = {{
-					'height' : '80%',
-					'transform' : props.pos & POS.DEFENSE ? 'rotate(-90deg)' : 'initial'
-				}}
+				class = {{ 'is-defense' : !!(props.pos & POS.DEFENSE) }}
 				onClick = {(e : MouseEvent) => {
 					emit('click', props.id);
 					e.stopPropagation();

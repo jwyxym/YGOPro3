@@ -3,6 +3,7 @@ import LFList from '@/script/lflist';
 import { KEYS } from '@/script/constant';
 import Card from '@/script/card';
 import Deck from './deck';
+import './card.scss';
 
 const new_card = (
 	id : number | string,

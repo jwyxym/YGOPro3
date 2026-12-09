@@ -1,4 +1,5 @@
 import { defineComponent } from 'vue';
+import './items.scss';
 
 const Num  = defineComponent({
 	props: {
@@ -8,12 +9,7 @@ const Num  = defineComponent({
 		}
 	},
 	setup (props) {
-		return () => <div style = {{
-			'display' : 'flex',
-			'align-items' : 'center',
-			'justify-content' : 'center',
-			'font-size' : '2em'
-		}}>
+		return () => <div class = 'ygopro3__history__number'>
 			<b>{props.number}</b>
 		</div>;
 	},

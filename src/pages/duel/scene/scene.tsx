@@ -20,6 +20,7 @@ import Plaid from './plaid';
 import Btn from './btn';
 import Client_Card, { type HTMLCardsElement } from './client_card';
 import Activate from './activate';
+import './scene.scss';
 
 class _Duel {
 	element : HTMLDivElement | null = null;

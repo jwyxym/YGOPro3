@@ -1,5 +1,6 @@
 import mainGame from '@/script/game';
 import { defineComponent, PropType } from 'vue';
+import './items.scss';
 
 const Cards  = defineComponent({
 	emits : {
@@ -16,20 +17,14 @@ const Cards  = defineComponent({
 		}
 	},
 	setup (props, { emit }) {
-		return () => <div style = {{
-			'position' : 'relative',
-		}}>
-			{props.cards.map((i, v) => {
-				const width = 50 / 1.45;
-				const gap = props.width / props.cards.length;
+		return () => <div class = 'ygopro3__history__cards'>
+			{props.cards.map((i : string | number, v : number) => {
+				const width : number = 50 / 1.45;
+				const gap : number = props.width / props.cards.length;
 				return <img
 					src = {i ?  mainGame.get.card(i).pic : mainGame.back.pic}
 					style = {{
-						'position' : 'absolute',
-						'height' : 'calc(100% - 30px)',
-						'left' : '0',
-						'top' : '50%',
-						'transform' : `translate(calc(${width * props.cards.length > props.width ? gap : width}px * ${v}), -50%)`
+						'--card-offset' : `${(width * props.cards.length > props.width ? gap : width) * v}px`
 					}}
 					onClick = {(e : MouseEvent) => {
 						emit('click', i);
@@ -37,7 +32,7 @@ const Cards  = defineComponent({
 					}}
 				/>
 			})}
-		</div>
+		</div>;
 	},
 });
 

@@ -1,4 +1,5 @@
 import { defineComponent } from 'vue';
+import './items.scss';
 
 const Avatar  = defineComponent({
 	props: {
@@ -12,19 +13,8 @@ const Avatar  = defineComponent({
 		}
 	},
 	setup (props) {
-		return () => <div style = {{
-			'display' : 'flex',
-			'flex-direction' : 'column',
-			'align-items' : 'center',
-			'justify-content' : 'center'
-		}}>
-			<div style = {{
-				'width' : '100%',
-				'height' : '80%',
-				'display' : 'flex',
-				'align-items' : 'center',
-				'justify-content' : 'center'
-			}}>
+		return () => <div class = 'ygopro3__history__avatar'>
+			<div class = 'ygopro3__history__avatar__content'>
 				<var-avatar
 					src = {props.avatar}
 					bordered = {true}
