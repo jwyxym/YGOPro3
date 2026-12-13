@@ -1,0 +1,57 @@
+.ygopro3__click {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483647;
+	overflow: hidden;
+	pointer-events: none;
+	user-select: none;
+
+	> div {
+		position: absolute;
+		width: 54px;
+		height: 54px;
+		transform: translate(-50%, -50%);
+		animation: ygopro3-click-fade 420ms ease-in forwards;
+
+		&.is-touch {
+			width: 76px;
+			height: 76px;
+		}
+
+		&::before, &::after {
+			content: '';
+			position: absolute;
+		}
+
+		&::before {
+			inset: 0;
+			border: 1.5px solid #bff8ff;
+			border-radius: 50%;
+			box-shadow: 0 0 7px #34baff, inset 0 0 7px #34baff;
+			animation: ygopro3-click-ring 420ms cubic-bezier(0.12, 0.7, 0.3, 1) forwards;
+		}
+
+		&::after {
+			inset: 15%;
+			background: radial-gradient(white 12%, #a7f6ff 45%, #48bcff);
+			clip-path: polygon(50% 0, 56% 39%, 82% 18%, 61% 44%, 100% 50%, 61% 56%, 82% 82%, 56% 61%, 50% 100%, 44% 61%, 18% 82%, 39% 56%, 0 50%, 39% 44%, 18% 18%, 44% 39%);
+			animation: ygopro3-click-star 300ms ease-out forwards;
+		}
+	}
+}
+
+@keyframes ygopro3-click-fade {
+	0%, 25% { opacity: 1; }
+	100% { opacity: 0; }
+}
+
+@keyframes ygopro3-click-ring {
+	from { transform: scale(0.18); }
+	to { transform: scale(1); }
+}
+
+@keyframes ygopro3-click-star {
+	from { transform: scale(0.3) rotate(-15deg); }
+	30% { transform: scale(1); opacity: 1; }
+	to { transform: scale(0.35) rotate(20deg); opacity: 0; }
+}

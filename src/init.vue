@@ -61,6 +61,9 @@
 	import mainGame from './script/game';
 	import { I18N_KEYS } from './script/language/i18n';
 	import landscape from './script/landscape';
+	import click from './script/click';
+
+	click();
 
 	const page = reactive({
 		loading : false,
