@@ -15,41 +15,23 @@
 			:bordered = 'true'
 			:border-color = "index ? 'red' : 'blue'"
 		/>
+		<div class = 'font-lp'>
+			<var-count-to
+				:from = 'lp.from'
+				:to = 'lp.to'
+				:duration = '300'
+			/>
+			<var-countdown
+				v-show = 'time_limited'
+				:auto-start = 'false'
+				:time = 'time'
+				format = 'ss'
+				ref = 'countdown'
+			/>
+		</div>
 		<div>
 			<strong>{{ name }}</strong>
-			<div>
-				<div>
-					<strong>{{ mainGame.get.text(I18N_KEYS.DUEL_LP) }}</strong>
-					<span>:</span>
-					<var-count-to
-						:from = 'lp.from'
-						:to = 'lp.to'
-						:duration = '300'
-					/>
-				</div>
-				<div>
-					<strong>{{ mainGame.get.text(I18N_KEYS.DUEL_TIME) }}</strong>
-					<span>:</span>
-					<var-countdown
-						:auto-start = 'false'
-						:time = 'time'
-						format = 'ss'
-						ref = 'countdown'
-					/>
-				</div>
-			</div>
 		</div>
-		<strong
-			:class = "{
-				'damage__show' : lp.show,
-				'damage__move' : lp.move
-			}"
-			:style = "{
-				'--color' : lp.damage.startsWith('-') ? 'red' : 'rgb(4, 255, 4)'
-			}"
-		>
-			{{ lp.damage }}
-		</strong>
 		<transition name = 'opacity'>
 			<div v-show = 'page.desc'>
 				<span
@@ -64,15 +46,11 @@
 <script setup lang = 'ts'>
 	import { reactive, watch, useTemplateRef } from 'vue';
 	import mainGame from '@/script/game';
-	import { I18N_KEYS } from '@/script/language/i18n';
 
 	const countdown = useTemplateRef('countdown');
 	const lp = reactive({
 		from : 0,
-		to : 0,
-		damage : '',
-		show : false,
-		move : false
+		to : 0
 	});
 
 	const page = reactive({
@@ -83,40 +61,28 @@
 		lp : number;
 		name : string;
 		time : number;
+		time_limited : boolean;
 		time_on : boolean;
 		index : 0 | 1;
 		desc : Array<number>
 	}>();
 
-	watch(() => { return props.lp; }, async (n) => {
-		const damage = n - lp.to;
-		lp.move = !!damage;
-		lp.damage = damage.toString();
-		if (lp.move) {
-			await mainGame.sleep(150);
-			lp.show = lp.move;
-			await mainGame.sleep(150);
-			lp.move = false;
-			await mainGame.sleep(150);
-			lp.show = false;
-			await mainGame.sleep(150);
-		}
-		lp.damage = '';
-		lp.from = lp.to;
+	watch(() => { return props.lp; }, (n : number, previous : number | undefined) : void => {
+		lp.from = previous ?? n;
 		lp.to = n;
 	}, { immediate : true });
 
-	watch(() => { return props.time_on; }, (n) => {
+	watch([() => props.time_on, () => props.time, () => countdown.value], ([running]) => {
 		if (!countdown.value) return;
-		n ? countdown.value.start() : countdown.value.pause();
-	}, { immediate : true });
+		running ? countdown.value.start() : countdown.value.pause();
+	}, { immediate : true, flush : 'post' });
 
 </script>
 <style scoped lang = 'scss'>
 	.avatar {
 		color: white;
 		display: flex;
-		gap: 10px;
+		flex-wrap: wrap;
 		width: 250px;
 		height: 60px;
 		z-index: 10;
@@ -133,31 +99,16 @@
 			height: 100%;
 			white-space: nowrap;
 			display: flex;
-			gap: 10px;
+			flex-direction: column;
+			align-items: center;
 			--count-to-text-color: white !important;
 			--countdown-text-color: white !important;
-			> div {
-				height: 100%;
-				width: 100%;
-				display: flex;
-				flex-direction: column;
-				> div {
-					width: 100%;
-					height: 50%;
-					display: flex;
-					justify-content: center;
-					gap: 3px;
-				}
-			}
 		}
-		> strong {
-			font-size: 24px;
-			position: absolute;
-			left: 0;
-			top: 0;
-			opacity: 0;
-			color: var(--color);
-			transition: transform 0.15s ease, opacity 0.15s ease;
+		> div:nth-child(3) {
+			width: 100%;
+			height: 35px;
+			display: flex;
+			font-size: 18px;
 		}
 		> div:last-child {
 			position: absolute;
@@ -167,11 +118,8 @@
 	}
 	.avatar__self {
 		background: linear-gradient(to right, blue, transparent);
-		> strong {
-			transform: translate(160px, 0);
-		}
-		.damage__move {
-			transform: translate(160px, -60px) !important;
+		> div:nth-child(3) {
+			background: linear-gradient(to right, black, transparent);
 		}
 		> div:last-child {
 			bottom: calc(100% + 10px);
@@ -180,25 +128,13 @@
 	.avatar__oppo {
 		background: linear-gradient(to left, red, transparent);
 		flex-direction: row-reverse;
-		.text{
-			display: flex;
-			justify-content: right;
-		}
-		> strong {
-			transform: translate(100px, 30px);
-		}
-		.damage__move {
-			transform: translate(100px, 60px) !important;
-		}
-		> div:nth-child(2) {
+		> div:nth-child(3) {
+			background: linear-gradient(to left, black, transparent);
 			flex-direction: row-reverse;
 		}
 		> div:last-child {
 			top: calc(100% + 10px);
 		}
-	}
-	.damage__show {
-		opacity: 1 !important;
 	}
 	.opacity {
 		&-enter-active,

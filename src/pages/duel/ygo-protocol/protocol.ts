@@ -313,7 +313,12 @@ class Protocol {
 				}
 				return undefined;
 			})());
-		await this.stoc.get(protocol)?.(msg, send);
+		const send_message = async (response : Msg) : Promise<void> => {
+			if (response.index > 0 && response.content[0] === CTOS.RESPONSE)
+				connect.duel.player[0].time_on = false;
+			await send(response);
+		};
+		await this.stoc.get(protocol)?.(msg, send_message);
 	};
 	stoc = new Map<number, Protocol_Func>([
 		[STOC.GAME_MSG, async (msg : Msg, send : (msg : Msg) => Promise<void>) => {
@@ -321,6 +326,7 @@ class Protocol {
 			const protocol = msg.read.uint8();
 			if (protocol === undefined)
 				return;
+			connect.duel.player[1].time_on = false;
 			if (protocol !== MSG.SELECT_SUM && !connect.duel.select.cards.show)
 				connect.duel.select.cards.validate = undefined;
 
@@ -511,19 +517,20 @@ class Protocol {
 			connect.state = 2;
 		}],
 		[STOC.DUEL_END, async () => {
+			connect.duel.player[0].time_on = false;
+			connect.duel.player[1].time_on = false;
 		}],
 		[STOC.TIME_LIMIT, async (msg : Msg, send : (msg: Msg) => Promise<void>) => {
-			const player = msg.read.uint8();
+			const player : number | undefined = msg.read.uint8();
 			msg.index ++;
-			const time = msg.read.uint16();
-			if (player === undefined || time === undefined)
+			const time : number | undefined = msg.read.uint16();
+			if (player === undefined || player > 1 || time === undefined)
 				return;
-			if (connect.duel.player[player]) {
-				connect.duel.player[player]!.time = time * 1000;
-				connect.duel.player[player]!.time_on = true;
-				connect.duel.player[1 - player]!.time_on = false;
-			}
-			if(!this.to.player(player))
+			const local_player : 0 | 1 = this.to.player(player);
+			connect.duel.player[local_player].time = time * 1000;
+			connect.duel.player[local_player].time_on = true;
+			connect.duel.player[1 - local_player].time_on = false;
+			if (!local_player)
 				await send(new Msg()
 					.write.uint8(CTOS.TIME_CONFIRM));
 		}],

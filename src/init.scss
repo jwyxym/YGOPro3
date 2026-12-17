@@ -50,6 +50,15 @@
 .font-atk {
 	font-family: 'ATK' !important;
 }
+@font-face {
+	font-family: 'LP';
+	src: url('/font/lp.otf');
+	font-weight: normal;
+	font-style: normal;
+}
+.font-lp, .font-time {
+	font-family: 'LP' !important;
+}
 .var-picker__picked {
 	border: 1px solid white !important;
 }	

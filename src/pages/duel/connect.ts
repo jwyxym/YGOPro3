@@ -104,6 +104,7 @@ class Player {
 	name : string;
 	time : number;
 	lp : number;
+	lp_effect : { value : number; id : number };
 	time_on : boolean;
 	desc : Map<number, number>;
 	constructor () {
@@ -111,18 +112,32 @@ class Player {
 		this.name = '';
 		this.time = 0;
 		this.lp = 0;
+		this.lp_effect = { value : 0, id : 0 };
 		this.time_on = false;
 		this.desc = new Map();
 	};
 	async change_lp (lp : number) : Promise<void> {
+		const difference : number = lp - this.lp;
+		if (difference) {
+			this.lp_effect.value = difference;
+			this.lp_effect.id ++;
+		}
 		this.lp = lp;
 		await mainGame.sleep(600);
 	};
 	async lose_lp (lp : number) : Promise<void> {
+		if (lp) {
+			this.lp_effect.value = - lp;
+			this.lp_effect.id ++;
+		}
 		this.lp -= lp;
 		await mainGame.sleep(600);
 	};
 	async recover_lp (lp : number) : Promise<void> {
+		if (lp) {
+			this.lp_effect.value = lp;
+			this.lp_effect.id ++;
+		}
 		this.lp += lp;
 		await mainGame.sleep(600);
 	};
@@ -190,11 +205,15 @@ class Duel {
 	rps = {
 		show : false,
 		head : CTOS.HAND_RESULT,
-		send : async (v : number) : Promise<void> => await connect.send?.(
-			new Msg()
-				.write.uint8(connect.duel.rps.head)
-				.write.uint8(v)
-		)
+		send : async (v : number) : Promise<void> => {
+			if (connect.duel.rps.head === CTOS.RESPONSE)
+				connect.duel.player[0].time_on = false;
+			await connect.send?.(
+				new Msg()
+					.write.uint8(connect.duel.rps.head)
+					.write.uint8(v)
+			);
+		}
 	};
 	ai ?: () => Promise<void>;
 	constructor () {

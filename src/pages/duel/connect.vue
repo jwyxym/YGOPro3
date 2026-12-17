@@ -56,28 +56,52 @@
 				v-if = 'connect.state === 2'
 				key = '5'
 			/>
+			<Lp
+				v-if = 'connect.state === 2'
+				:value = 'connect.duel.player[0].lp_effect.value'
+				:id = 'connect.duel.player[0].lp_effect.id'
+				:index = '0'
+				@end = '(id : number) => {
+					if (connect.duel.player[0].lp_effect.id === id)
+						connect.duel.player[0].lp_effect.value = 0;
+				}'
+				key = '6'
+			/>
+			<Lp
+				v-if = 'connect.state === 2'
+				:value = 'connect.duel.player[1].lp_effect.value'
+				:id = 'connect.duel.player[1].lp_effect.id'
+				:index = '1'
+				@end = '(id : number) => {
+					if (connect.duel.player[1].lp_effect.id === id)
+						connect.duel.player[1].lp_effect.value = 0;
+				}'
+				key = '7'
+			/>
 			<Avatar
 				class = 'avatar__first'
 				v-if = 'connect.duel.player[0].index > - 1'
 				:time = 'connect.duel.player[0].time'
+				:time_limited = 'connect.wait.info.time_limit > 0'
 				:lp = 'connect.duel.player[0].lp'
 				:name = 'connect.duel.player[0].name'
 				:desc = 'Array.from(connect.duel.player[0].desc.keys())'
 				:style = "{ '--top' : `${card_info.height}px` }"
 				:time_on = 'connect.duel.player[0].time_on'
 				:index = '0'
-				key = '6'
+				key = '8'
 			/>
 			<Avatar
 				class = 'avatar__last'
 				v-if = 'connect.duel.player[1].index > - 1'
 				:time = 'connect.duel.player[1].time'
+				:time_limited = 'connect.wait.info.time_limit > 0'
 				:lp = 'connect.duel.player[1].lp'
 				:name = 'connect.duel.player[1].name'
 				:desc = 'Array.from(connect.duel.player[1].desc.keys())'
 				:time_on = 'connect.duel.player[1].time_on'
 				:index = '1'
-				key = '7'
+				key = '9'
 			/>
 			<Side
 				:ref = '(el) => (side.el = el as InstanceType<typeof Side> | null)'
@@ -88,7 +112,7 @@
 				:deck = 'connect.wait.deck.current'
 				:del = 'false'
 				@card = '(card : string | number) => connect.duel.card = card'
-				key = '8'
+				key = '10'
 			/>
 			<About
 				v-if = 'connect.state > 1 && connect.duel.about'
@@ -360,6 +384,7 @@
 
 	import PicHint from './scene/pic_hint.vue';
 	import Avatar from './scene/avatar.vue';
+	import Lp from './scene/lp.vue';
 	import RPS from './scene/rps.vue';
 	import Scene, { duel } from './scene/scene';
 	import Phase from './scene/phase';
@@ -488,6 +513,13 @@
 				top: 100%;
 				transform: translate(-50%, calc(var(--top) / var(--scale) - 100px));
 			}
+			> .lp {
+				left: 0;
+				top: 0;
+				width: 100%;
+				height: 100%;
+				transform: none;
+			}
 			.avatar {
 				position: fixed;
 				top: 0;
@@ -497,7 +529,7 @@
 				[media = 'mobile'] & {
 					transform:
 						scale(140%)
-						translate(calc(50px - var(--left) / var(--scale)), calc(var(--top) - 200px));
+						translate(calc(50px - var(--left) / var(--scale)), calc(var(--top) - 230px));
 				}
 				[media = 'pc'] & {
 					transform: translate(calc(-50px - var(--left) / var(--scale)), calc(var(--top) + 20px));
