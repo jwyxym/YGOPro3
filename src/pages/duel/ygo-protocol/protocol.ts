@@ -433,10 +433,9 @@ class Protocol {
 			if (res[0] === res[1])
 				key = I18N_KEYS.SERVER_RPS_BYE;
 			else {
-				if (res[0] === res[1] + 1 || res[0] === res[1] - 2) {
-					key = I18N_KEYS.SERVER_RPS_WIN;
-				} else
-					key = I18N_KEYS.SERVER_RPS_LOSE;
+				key = res[0] === res[1] + 1 || res[0] === res[1] - 2
+					? I18N_KEYS.SERVER_RPS_WIN
+					: I18N_KEYS.SERVER_RPS_LOSE;
 				connect.duel.rps.show = false;
 			}
 			this.hint(mainGame.get.text(key));
