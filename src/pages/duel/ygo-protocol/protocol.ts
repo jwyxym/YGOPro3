@@ -424,7 +424,6 @@ class Protocol {
 				connect.duel.select.option.show = false;
 			}
 			connect.duel.select.option.show = true;
-		return;
 		}],
 		[STOC.HAND_RESULT, async (msg : Msg) => {
 			const res = [msg.read.uint8(), msg.read.uint8()];
@@ -436,7 +435,6 @@ class Protocol {
 			else {
 				if (res[0] === res[1] + 1 || res[0] === res[1] - 2) {
 					key = I18N_KEYS.SERVER_RPS_WIN;
-					await (this.stoc.get(STOC.SELECT_TP) as () => Promise<void> | undefined)?.();
 				} else
 					key = I18N_KEYS.SERVER_RPS_LOSE;
 				connect.duel.rps.show = false;

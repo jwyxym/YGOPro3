@@ -160,7 +160,7 @@ uint8 CTOS.SURRENDER
 | `STOC.ERROR_MSG` | `0x02` | `uint8 error_type`, `byte[3] reserved`, `int32 code` | 当前主要处理卡组错误 |
 | `STOC.SELECT_HAND` | `0x03` | 无 | 显示猜拳，响应 `CTOS.HAND_RESULT` |
 | `STOC.SELECT_TP` | `0x04` | 无 | 选择先后攻，响应 `CTOS.TP_RESULT` |
-| `STOC.HAND_RESULT` | `0x05` | `uint8 self`, `uint8 opponent` | 显示猜拳结果；胜利时进入先后攻选择 |
+| `STOC.HAND_RESULT` | `0x05` | `uint8 self`, `uint8 opponent` | 显示猜拳结果；先后攻选择由 `STOC.SELECT_TP` 触发 |
 | `STOC.CHANGE_SIDE` | `0x07` | 无 | 进入换备状态 |
 | `STOC.WAITING_SIDE` | `0x08` | 无 | 等待对方换备 |
 | `STOC.DECK_COUNT` | `0x09` | `uint16[6]` | 显示双方主/额外/副卡组数量 |
