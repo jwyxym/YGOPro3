@@ -86,6 +86,9 @@ impl System {
 		[
 			"HIDDEN_NAME",
 			"HIDDEN_CHAT",
+			"SINGLE_RPS",
+			"SINGLE_NO_SHUFFLE",
+			"SINGLE_NO_CHK",
 			"P2P",
 			"SPINE",
 			"PLUGIN_GET",
@@ -130,6 +133,15 @@ impl System {
 					.or_insert(0.2);
 			});
 			
+		self.number
+			.entry(String::from("SINGLE_START_LP"))
+			.or_insert(8000.0);
+		self.number
+			.entry(String::from("SINGLE_START_HAND"))
+			.or_insert(5.0);
+		self.number
+			.entry(String::from("SINGLE_DRAW"))
+			.or_insert(1.0);
 		self.number
 			.entry(String::from("CT_FRAME"))
 			.or_insert(0.0);
@@ -198,7 +210,7 @@ impl System {
 					.entry(String::from(i))
 					.or_insert(0.0);
 			});
-		["SERVER_PLAYER_NAME", "SERVER_ADDRESS", "SERVER_PASS", "DGLAB_SERVER"]
+		["SERVER_PLAYER_NAME", "SERVER_ADDRESS", "SERVER_PASS", "DGLAB_SERVER", "SINGLE_LFLIST"]
 			.into_iter().for_each(|i| {
 				self.string
 					.entry(String::from(i))

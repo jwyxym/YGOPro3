@@ -12,7 +12,7 @@
 		</TransitionGroup>
 		<transition name = 'opacity'>
 			<var-form
-				@submit = 'page.connect'
+				@submit = 'page.connect()'
 				v-show = 'page.selected > - 1'
 			>
 				<div class = 'input'>
@@ -89,7 +89,7 @@
 					<Select
 						name = 'deck'
 						v-model = 'page.deck'
-						:rules = 'page.rule'
+						:rules = 'page.rule()'
 						:clearable = 'true'
 					/>
 				</div>
@@ -114,7 +114,7 @@
 	</div>
 </template>
 <script setup lang = 'ts'>
-	import { onBeforeMount, onUnmounted, reactive } from 'vue';
+	import { onBeforeMount, onUnmounted, reactive, watch } from 'vue';
 	import hotkeys from 'hotkeys-js';
 
 	import mainGame from '@/script/game';
@@ -130,55 +130,65 @@
 
 	const page = reactive({
 		deck : undefined as undefined | Deck,
-		lflist : undefined as undefined | string,
+		lflist : (mainGame.get.system(KEYS.SETTING_SINGLE_LFLIST) as string) || undefined,
 		selected : -1,
 		name : mainGame.get.system(KEYS.SETTING_SERVER_PLAYER_NAME) as string,
 		list : [] as Array<[string, string, string]>,
-		start_lp : 8000,
-		start_hand : 5,
-		draw : 1,
-		rps : false,
-		no_shuffle : false,
-		no_chk : false,
+		start_lp : mainGame.get.system(KEYS.SETTING_SINGLE_START_LP) as number,
+		start_hand : mainGame.get.system(KEYS.SETTING_SINGLE_START_HAND) as number,
+		draw : mainGame.get.system(KEYS.SETTING_SINGLE_DRAW) as number,
+		rps : mainGame.get.system(KEYS.SETTING_SINGLE_RPS) as boolean,
+		no_shuffle : mainGame.get.system(KEYS.SETTING_SINGLE_NO_SHUFFLE) as boolean,
+		no_chk : mainGame.get.system(KEYS.SETTING_SINGLE_NO_CHK) as boolean,
 		select : (v : number) => page.selected = page.selected === v ? -1 : v,
-		rule : () => {
-			const selected = page.list[page.selected];
-			if (selected?.[1] === 'Lucky' && !page.deck)
+		rule : function () {
+			const selected = this.list[page.selected];
+			if (selected?.[1] === 'Lucky' && !this.deck)
 				return mainGame.get.text(I18N_KEYS.SERVER_DECK_ERROR)
 			return true;
 		},
-		connect : () => {
-			const selected = page.list[page.selected];
-			if (!selected || (selected[1] === 'Lucky' && !page.deck)) return;
+		connect : function () {
+			const selected = this.list[this.selected];
+			if (!selected || (selected[1] === 'Lucky' && !this.deck)) return;
 			const p2p = selected[1] === 'localhost' && mainGame.get.system(KEYS.SETTING_CHK_P2P) as boolean;
 			emit('connect', {
-				name : page.name,
+				name : this.name,
 				args : [{
-						lflist : page.lflist ? mainGame.get.lflist(page.lflist).hash : 0,
+						lflist : this.lflist ? mainGame.get.lflist(this.lflist).hash : 0,
 						rule : 5,
 						mode : 0,
 						replayMode : 0,
 						duelRule : false,
-						noCheckDeck : page.no_chk,
-						noShuffleDeck : page.no_shuffle,
-						startLp : page.start_lp,
-						startHand : page.start_hand,
-						drawCount : page.draw,
+						noCheckDeck : this.no_chk,
+						noShuffleDeck : this.no_shuffle,
+						startLp : this.start_lp,
+						startHand : this.start_hand,
+						drawCount : this.draw,
 						timeLimit : 0
 					},
 					p2p
 						? ''
-						: `Name=${selected[0]} Deck=${selected[1]} Dialog=${selected[2]}${page.rps ? ' Hand=1' : ''}`
+						: `Name=${selected[0]} Deck=${selected[1]} Dialog=${selected[2]}${this.rps ? ' Hand=1' : ''}`
 				],
-				deck : selected[1] === 'Lucky' ? page.deck?.name ?? '' : '',
+				deck : selected[1] === 'Lucky' ? this.deck?.name ?? '' : '',
 				p2p
 			});
 		}
 	});
 
+	watch(() => page.lflist, (value : string | undefined) => { mainGame.set.system(KEYS.SETTING_SINGLE_LFLIST, value ?? ''); });
+	watch(() => page.start_lp, (value : number) => { mainGame.set.system(KEYS.SETTING_SINGLE_START_LP, value); });
+	watch(() => page.start_hand, (value : number) => { mainGame.set.system(KEYS.SETTING_SINGLE_START_HAND, value); });
+	watch(() => page.draw, (value : number)  => { mainGame.set.system(KEYS.SETTING_SINGLE_DRAW, value); });
+	watch(() => page.rps, (value : boolean) => { mainGame.set.system(KEYS.SETTING_SINGLE_RPS, value); });
+	watch(() => page.no_shuffle, (value : boolean) => { mainGame.set.system(KEYS.SETTING_SINGLE_NO_SHUFFLE, value); });
+	watch(() => page.no_chk, (value : boolean) => { mainGame.set.system(KEYS.SETTING_SINGLE_NO_CHK, value); });
+
 	onBeforeMount(async () : Promise<void> => {
 		page.list = ([[mainGame.get.text(I18N_KEYS.SINGLE_HOST), 'localhost', '']]  as Array<[string, string, string]>)
 			.concat(await invoke.bot.list());
+		if (page.lflist && !mainGame.lflist?.has(page.lflist))
+			page.lflist = undefined;
 		hotkeys('down, pagedown', () => {
 			const len = page.list.length - 1;
 			page.selected = page.selected >= len ? 0 : page.selected + 1;
