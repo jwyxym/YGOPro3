@@ -115,7 +115,8 @@ impl System {
 			"CLEAR_DECK",
 			"EXIT_SERVER",
 			"SURRENDER",
-			"DGLAB_SCRIPT"
+			"DGLAB_SCRIPT",
+			"CLICK_EFFECT"
 		]
 			.into_iter().for_each(|i| {
 				self.boolean

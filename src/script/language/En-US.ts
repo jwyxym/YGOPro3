@@ -187,6 +187,7 @@ En_US[I18N_KEYS.SETTING_P2P_SERVER] = 'P2P relay server address';
 En_US[I18N_KEYS.SETTING_CHK_SWAP_BUTTON] = 'Confirm Button on Left';
 En_US[I18N_KEYS.SETTING_CHK_HIDDEN_NAME] = 'Hide Player Names';
 En_US[I18N_KEYS.SETTING_CHK_HIDDEN_CHAT] = 'Hide Chat Content';
+En_US[I18N_KEYS.SETTING_CHK_CLICK_EFFECT] = 'Click animation';
 En_US[I18N_KEYS.SETTING_CHK_PLUGIN_GET] = 'Allow plugins to use GET requests';
 En_US[I18N_KEYS.SETTING_CHK_PLUGIN_POST] = 'Allow plugins to use POST requests';
 En_US[I18N_KEYS.SETTING_CHK_PLUGIN_PUT] = 'Allow plugins to use PUT requests';

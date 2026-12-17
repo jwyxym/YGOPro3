@@ -1,4 +1,6 @@
 import { onMounted, onUnmounted } from 'vue';
+import mainGame from '@/script/game';
+import { KEYS } from '@/script/constant';
 import './click.scss';
 
 const click = () : void => {
@@ -8,7 +10,10 @@ const click = () : void => {
 	layer.setAttribute('aria-hidden', 'true');
 
 	const show = (event : PointerEvent) : void => {
-		if (event.button !== 0 || reduced_motion.matches)
+		if (event.button !== 0
+			|| reduced_motion.matches
+			|| mainGame.get.system(KEYS.SETTING_CHK_CLICK_EFFECT) === false
+		)
 			return;
 
 		const burst : HTMLDivElement = document.createElement('div');
