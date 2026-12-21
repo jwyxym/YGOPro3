@@ -15,7 +15,7 @@ pub const URL_GAME_VERSION: &str = "https://s3.ygopro3.cn/ygopro3/version.txt";
 pub static CONFIG : Configuration = standard();
 
 pub const P2P_ALPN: &[u8] = b"ygopro3/p2p";
-pub const P2P_PREFIX: &str = "ygopro3-p2p://";
+pub const P2P_PREFIX: &str = "p2p://";
 pub const P2P_MAX_CODE_LENGTH: usize = 8192;
 pub const P2P_MAX_CONNECTIONS: usize = 32;
 pub const P2P_CONNECT_TIMEOUT: Duration = Duration::from_secs(30);

@@ -411,7 +411,7 @@ const connect = reactive({
 										connect.protocol = (await import('./ygo-protocol/ws')).default;
 										break;
 									case 4:
-										para.address = `ygopro3-p2p://${para.address}`;
+										para.address = `p2p://${para.address}`;
 										connect.protocol = (await import('./ygo-protocol/tcp')).default;
 										break;
 								}

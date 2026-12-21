@@ -120,8 +120,8 @@
 			} else if (v.startsWith('wss://')) {
 				server.address = v.slice(6);
 				server.protocal = 3;
-			} else if (v.startsWith('ygopro3-p2p://')) {
-				server.address = v.slice(14);
+			} else if (v.startsWith('p2p://')) {
+				server.address = v.slice(6);
 				server.protocal = 4;
 			} else if (options.find(i => i.value === v.trim())) {
 				server.address = v.trim();
