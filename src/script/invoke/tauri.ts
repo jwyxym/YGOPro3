@@ -3,7 +3,7 @@ import * as bincode from 'bincode-ts';
 import Deck from '@/pages/deck/deck';
 import { toast } from '@/pages/toast/toast';
 import Card from '@/script/card';
-import LFList from '@/script/lflist';
+import LFList, { type LFListData } from '@/script/lflist';
 import { KEYS } from '@/script/constant';
 import BaseInvoke from './base';
 import { Srv, Spine } from './type';
@@ -310,23 +310,18 @@ class Invoke extends BaseInvoke {
 		},
 		get_lflist : async () : Promise<Array<[string, LFList]>> => {
 			try {
-				const result = await _invoke<ArrayBuffer>('get_lflist');
-				return (bincode.decode(bincode.Collection(
+				const result : ArrayBuffer = await _invoke<ArrayBuffer>('get_lflist');
+				const credits : bincode.Collection<bincode.Tuple<[typeof bincode.String, typeof bincode.u32]>> = bincode.Collection(bincode.Tuple(bincode.String, bincode.u32));
+				const lists : LFListData[] = bincode.decode(bincode.Collection(
 					bincode.Struct({
 						name : bincode.String,
-						genesys : bincode.u32,
 						hash : bincode.u32,
-						glist : bincode.Collection(bincode.Tuple(bincode.u32, bincode.u32)),
-						lflist : bincode.Collection(bincode.Tuple(bincode.u32, bincode.u8))
+						lflist : bincode.Collection(bincode.Tuple(bincode.u32, bincode.u8)),
+						credit_limits : credits,
+						credits : bincode.Collection(bincode.Tuple(bincode.u32, credits))
 					})
-				), result).value as Array<{
-					name : string,
-					genesys : number,
-					hash : number,
-					glist : Array<[number, number]>,
-					lflist : Array<[number, number]>
-				}>)
-					.map(i => [i.name, new LFList(i)]);
+				), result).value as LFListData[];
+				return lists.map((i : LFListData) : [string, LFList] => [i.name, new LFList(i)]);
 			} catch (error) {
 				await this.log.write(error);
 				return [];

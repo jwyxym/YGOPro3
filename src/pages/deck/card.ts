@@ -24,10 +24,9 @@ const new_card = (
 		card.style.backgroundImage = `url('${pic}')`;
 	card.dataset.id = typeof id === 'string' ? id : id.toString();
 
-	const lflist = document.createElement('div');
-	lflist.style.width = width * 0.4 + 'px';
-	lflist.style.height = width * 0.4 + 'px';
-	card.appendChild(lflist);
+	const badges : HTMLDivElement = document.createElement('div');
+	badges.className = 'deck-badges';
+	card.appendChild(badges);
 	callback?.(card);
 	return card;
 };
@@ -115,44 +114,50 @@ const remove = (
 	return card ?? undefined;
 };
 
-const get = {
-	lf : (lflist : LFList, code : string) : number | undefined => {
-		const lf = lflist?.get?.lflist?.(code);
-		if (lf !== mainGame.get.system(KEYS.SETTING_CT_CARD))
-			return lf;
-		return undefined;
-	},
-	g : (lflist : LFList, code : string) : number | undefined => {
-		const g = lflist?.genesys ? lflist.get.glist(code) : undefined;
-		return g ? g : undefined;
-	}
-};
-
-const count = (
-	els : Array<HTMLDivElement>,
-	lflist ?: LFList) => {
+const count = (els : HTMLDivElement[], lflist ?: LFList) : void => {
 	for (const el of els) {
-		const i = el.children[0] as HTMLElement;
-		if (!lflist) {
-			i.classList.remove('lf', 'gf');
+		const badges : HTMLElement = el.children[0] as HTMLElement;
+		badges.replaceChildren();
+		el.removeAttribute('title');
+		if (!lflist)
 			continue;
+
+		const code : number = lflist.get.code(el.dataset.id!);
+		const limit : number | undefined = lflist.lflist.get(code);
+		const values : Map<string, number> | undefined = lflist.credits.get(code);
+		const labels : string[] = [];
+		let hidden : number = 0;
+		const addBadge = (text : string, color : string) : void => {
+			const badge : HTMLElement = document.createElement('b');
+			badge.textContent = text;
+			badge.style.color = color;
+			if (text.length > 2)
+				badge.style.fontSize = Math.max(8, 38 / text.length) + 'cqw';
+			badges.appendChild(badge);
+		};
+		if (limit !== undefined && limit !== mainGame.get.system(KEYS.SETTING_CT_CARD))
+			addBadge(String(limit), 'hotpink');
+		if (!values)
+			continue;
+
+		for (const [key, color] of lflist.creditColors) {
+			const value : number | undefined = values.get(key);
+			if (!value)
+				continue;
+			labels.push(`${key}: ${value}`);
+			if (badges.childElementCount < 6)
+				addBadge(String(value), color);
+			else
+				hidden++;
 		}
-		const id = el.dataset.id!;
-		const lf = get.lf(lflist, id);
-		const gf = get.g(lflist, id);
-		if (lf !== undefined) {
-			i.innerText = lf.toString();
-			i.classList.remove('gf');
-			i.classList.add('lf');
-		} else if (gf !== undefined) {
-			i.innerText = gf.toString();
-			i.classList.remove('lf');
-			i.classList.add('gf');
-		} else
-			i.classList.remove('lf', 'gf');
+		if (labels.length)
+			el.title = labels.join('\n');
+		if (hidden > 0) {
+			badges.lastElementChild?.remove();
+			addBadge('+' + (hidden + 1), 'white');
+		}
 	}
 };
-
 const append_list = (
 	target : HTMLElement,
 	cards : Array<Card>,

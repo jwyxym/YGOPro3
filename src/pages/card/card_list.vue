@@ -69,6 +69,8 @@
 				v-model:link = 'search.info.link'
 				v-model:lflist = 'search.info.lflist'
 				v-model:forbidden = 'search.info.forbidden'
+				v-model:score = 'search.info.score'
+				v-model:branch = 'search.info.branch'
 				v-model:lv = 'search.info.lv'
 				v-model:atk = 'search.info.atk'
 				v-model:def = 'search.info.def'
@@ -123,6 +125,8 @@
 			link : [] as Array<number>,
 			lflist : mainGame.lflist.keys().next().value ?? KEYS.NA,
 			forbidden : '',
+			score : '',
+			branch : '',
 			lv : '',
 			atk : '',
 			def : '',
@@ -138,6 +142,8 @@
 			search.info.link.length = 0;
 			search.info.lflist = '';
 			search.info.forbidden = '';
+			search.info.score = '';
+			search.info.branch = '';
 			search.info.lv = '';
 			search.info.atk = '';
 			search.info.def = '';
@@ -163,6 +169,7 @@
 					.set.link(search.info.link)
 					.set.lflist(search.info.lflist)
 					.set.forbidden(search.info.forbidden)
+					.set.score(search.info.score, search.info.branch)
 					.set.lv(search.info.lv)
 					.set.scale(search.info.scale)
 					.set.atk(search.info.atk)

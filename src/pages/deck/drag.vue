@@ -17,7 +17,14 @@
 			class = 'group'
 		>
 			<span>{{ mainGame.get.text(item.i18n) }}&nbsp;:&nbsp;{{ page.count[v] }}
-				<span v-if = 'props.lflist?.genesys && !v'>&nbsp;&nbsp;&nbsp;&nbsp;{{ page.genesys }}/{{ props.lflist?.genesys }}</span>
+				<template v-if = '!v'>
+					<span
+						v-for = '[key, color] in props.lflist?.creditColors'
+						:key = 'key'
+						class = 'credit-total'
+						:style = '{ color }'
+					>{{ key }} {{ page.totals.get(key) ?? 0 }}/{{ props.lflist?.credit_limits.get(key) }}</span>
+				</template>
 			</span>
 			<div
 				ref = 'group'
@@ -237,9 +244,9 @@
 			if (count + chk > ct)
 				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_CARD_MAX, ct.toString()));
 
-			const genesys = chk * (props.lflist?.genesys ? props.lflist.get.glist(card.id) : 0);
-			if (props.lflist && (page.genesys + genesys > props.lflist.genesys))
-				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_GENESYS_MAX, props.lflist.genesys));
+			const limit : number | undefined = props.lflist?.credit_limits.get('genesys');
+			if (limit !== undefined && (page.totals.get('genesys') ?? 0) + chk * (props.lflist?.get.credit(card.id, 'genesys') ?? 0) > limit)
+				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_GENESYS_MAX, limit));
 			switch (name) {
 				case 'main':
 					if (cards[0].length + chk > (mainGame.get.system(KEYS.SETTING_CT_DECK_MAIN) as number))
@@ -263,7 +270,7 @@
 
 	const page = reactive({
 		height : 0,
-		genesys : 0,
+		totals : new Map<string, number>(),
 		count : [0, 0, 0],
 		flush : function () : void {
 			if (!group.value)
@@ -272,10 +279,17 @@
 				(Array.from(list.children) as Array<HTMLDivElement>)
 					.filter((item : HTMLDivElement) : boolean => !!item.dataset.id)
 			) as typeof cards;
-			this.genesys = cards
-				.flat()
-				.map((item : HTMLDivElement) : number => props.lflist?.genesys ? props.lflist.get.glist(item.dataset.id!) : 0)
-				.reduce((acc : number, cur : number) : number => acc + cur, 0);
+			this.totals.clear();
+			const list : LFList | undefined = props.lflist;
+			if (list?.credit_limits.size) {
+				for (const item of cards.flat()) {
+					const values : Map<string, number> | undefined = list.credits.get(list.get.code(item.dataset.id!));
+					if (!values)
+						continue;
+					for (const [key, value] of values)
+						this.totals.set(key, (this.totals.get(key) ?? 0) + value);
+				}
+			}
 			this.count = cards.map((list : Array<HTMLDivElement>) : number => list.length);
 		},
 		callback : (i : HTMLDivElement) : void => {
@@ -397,11 +411,6 @@
 			copy.style.width = width + 'px';
 			copy.style.height = height + 'px';
 			page.callback(copy);
-			if (copy.children[0] instanceof HTMLElement) {
-				copy.children[0].style.width = width * 0.4 + 'px';
-				copy.children[0].style.height = width * 0.4 + 'px';
-				copy.children[0].style.opacity = '0';
-			}
 			card.count([copy], props.lflist);
 			drag.start(e, copy, undefined, source);
 		},
@@ -430,6 +439,17 @@
 	});
 </script>
 <style scoped lang = 'scss'>
+	.credit-total {
+		display: inline-block;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+		margin: 2px 0 2px 8px;
+		padding: 1px 6px;
+		border-radius: 5px;
+		background: #08090de6;
+		font-variant-numeric: tabular-nums;
+		font-size: 0.9em;
+	}
 	.drag {
 		width: var(--width);
 		height: var(--height);

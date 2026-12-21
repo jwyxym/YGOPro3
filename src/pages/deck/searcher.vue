@@ -3,16 +3,36 @@
 		class = 'ygopro3__deck__search search no-scrollbar'
 		ref = 'search'
 	>
-		<div class = 'lflist'>
+		<div class = 'list-filters'>
 			<Select
 				name = 'lflist'
 				v-model = 'page.info.lflist'
 			/>
-			<Input
-				:placeholder = 'mainGame.get.text(I18N_KEYS.CARD_INFO_FORBIDDEN)'
-				:rules = 'page.rule.number'
-				v-model = 'page.info.forbidden'
-			/>
+			<div class = 'limit-fields'>
+				<Input
+					variant = 'outlined'
+					:placeholder = 'mainGame.get.text(I18N_KEYS.CARD_INFO_FORBIDDEN)'
+					:rules = 'page.rule.number'
+					v-model = 'page.info.forbidden'
+				/>
+				<Input
+					variant = 'outlined'
+					:placeholder = 'mainGame.get.text(I18N_KEYS.CARD_INFO_SCORE)'
+					:rules = 'page.rule.number'
+					:disabled = '!page.activeBranch'
+					v-model = 'page.info.score'
+				/>
+				<div v-if = 'page.activeBranch' class = 'score-branches'>
+					<button
+						v-for = '[key, color] in page.listRules?.creditColors'
+						:key = 'key'
+						type = 'button'
+						:aria-pressed = 'key === page.activeBranch'
+						:style = '{ color }'
+						@click = "emit('update:branch', key)"
+					>{{ key }}</button>
+				</div>
+			</div>
 		</div>
 		<div
 			class = 'select'
@@ -146,6 +166,8 @@
 		link : Array<number>;
 		lflist : string;
 		forbidden : string;
+		score : string;
+		branch : string;
 		lv : string;
 		atk : string;
 		def : string;
@@ -170,6 +192,8 @@
 		'update:link' : [value : Array<number>];
 		'update:lflist' : [value : string];
 		'update:forbidden' : [value : string];
+		'update:score' : [value : string];
+		'update:branch' : [value : string];
 		'update:lv' : [value : string];
 		'update:atk' : [value : string];
 		'update:def' : [value : string];
@@ -200,6 +224,8 @@
 	];
 
 	const page = reactive({
+		listRules : computed(() : LFList | undefined => mainGame.lflist.get(props.lflist)),
+		activeBranch : computed(() : string | undefined => mainGame.lflist.get(props.lflist)?.get.branch(props.branch)),
 		info : {
 			ot : computed({
 				get : () => props.ot,
@@ -227,11 +253,21 @@
 			}),
 			lflist : computed({
 				get : () => props.lflist,
-				set : (value) => emit('update:lflist', value)
+				set : (value : string) : void => {
+					if (value !== props.lflist) {
+						emit('update:score', '');
+						emit('update:branch', '');
+					}
+					emit('update:lflist', value ?? '');
+				}
 			}),
 			forbidden : computed({
 				get : () => props.forbidden,
 				set : (value) => emit('update:forbidden', value)
+			}),
+			score : computed({
+				get : () : string => props.score,
+				set : (value : string) : void => emit('update:score', value)
 			}),
 			lv : computed({
 				get : () => props.lv,
@@ -378,20 +414,66 @@
 				}
 			}
 		}
-		.lflist {
-			[media = 'mobile'] & {
-				height: 150px;
-				gap: 20px;
-			}
-			[media = 'pc'] & {
-				height: 120px;
-				gap: 10px;
-			}
-			.var-select, .var-input {
-				width: 40%;
+		.list-filters {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+			padding: 0 10px 16px 0;
+			.var-select {
+				width: calc(50% - 6px);
 			}
 		}
-		.select, .input, .lflist {
+		.limit-fields {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: start;
+			gap: 8px 12px;
+			> .var-input {
+				width: 100%;
+				min-width: 0;
+			}
+		}
+		.score-branches {
+			grid-column: 2;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			button {
+				max-width: 100%;
+				overflow-wrap: anywhere;
+				background: transparent;
+				border: 1px solid transparent;
+				border-radius: 6px;
+				font: inherit;
+				font-size: 0.85em;
+				padding: 4px 8px;
+				cursor: pointer;
+				&[aria-pressed='true'] {
+					border-color: currentColor;
+					background: rgba(255, 255, 255, 0.1);
+				}
+			}
+		}
+		[media = 'mobile'] & .list-filters {
+			gap: 14px;
+			.var-select, .limit-fields > .var-input {
+				width: 100%;
+				transform: none;
+				zoom: 1.4;
+			}
+			.limit-fields {
+				grid-template-columns: minmax(0, 1fr);
+				gap: 14px;
+			}
+			.score-branches {
+				grid-column: 1;
+				gap: 10px;
+				button {
+					padding: 8px 14px;
+				}
+			}
+		}
+		.select, .input {
 			display: flex;
 			flex-direction: column;
 		}

@@ -2,7 +2,7 @@ import * as toml from 'smol-toml';
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { YGOProCdb } from 'ygopro-cdb-encode';
-import { YGOProLFList } from 'ygopro-lflist-encode';
+import { YGOProLFList, type YGOProLFListItem, type YGOProLFListEntry } from 'ygopro-lflist-encode';
 
 import Deck from '@/pages/deck/deck';
 import { toast } from '@/pages/toast/toast';
@@ -349,20 +349,26 @@ class Invoke extends BaseInvoke {
 		},
 		get_lflist : async () : Promise<Array<[string, LFList]>> => {
 			try {
-				const text = await http.get<string>(CONSTANT.URL.LFLIST, 'text');
-				const list = new YGOProLFList()
-					.fromText(text);
-				return list.items.map(i => {
-					const genesys = i.creditLimits.find(i => i.identifier === 'genesys');
-					return [
-						i.name, new LFList({
-							name : i.name,
-							hash : i.getHash(),
-							genesys : genesys?.limit ?? 0,
-							glist : genesys?.entries.map(i => [i.code, i.credit]) ?? [],
-							lflist : i.entries.map(i => [i.code, i.limit])
-						})
-					];
+				const text : string = await http.get<string>(CONSTANT.URL.LFLIST, 'text');
+				const list : YGOProLFList = new YGOProLFList().fromText(text);
+				return list.items.map((item : YGOProLFListItem) : [string, LFList] => {
+					const limits : Array<[string, number]> = [];
+					const credits : Map<number, Array<[string, number]>> = new Map();
+					for (const rule of item.creditLimits) {
+						limits.push([rule.identifier, rule.limit]);
+						for (const entry of rule.entries) {
+							const values : Array<[string, number]> = credits.get(entry.code) ?? [];
+							values.push([rule.identifier, entry.credit]);
+							credits.set(entry.code, values);
+						}
+					}
+					return [item.name, new LFList({
+						name : item.name,
+						hash : item.getHash(),
+						lflist : item.entries.map((entry : YGOProLFListEntry) : [number, number] => [entry.code, entry.limit]),
+						credit_limits : limits,
+						credits : Array.from(credits)
+					})];
 				});
 			} catch (error) {
 				await this.log.write(error);

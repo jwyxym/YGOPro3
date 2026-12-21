@@ -118,6 +118,7 @@
 				.set.link(props.info.link)
 				.set.lflist(props.info.lflist)
 				.set.forbidden(props.info.forbidden)
+				.set.score(props.info.score, props.info.branch)
 				.set.lv(props.info.lv)
 				.set.scale(props.info.scale)
 				.set.atk(props.info.atk)
@@ -180,6 +181,8 @@
 			link : Array<number>;
 			lflist : string;
 			forbidden : string;
+			score : string;
+			branch : string;
 			lv : string;
 			atk : string;
 			def : string;

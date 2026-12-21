@@ -5,28 +5,30 @@
 	&.move {
 		opacity: 10%;
 	}
-	> div {
+	> .deck-badges {
 		position: absolute;
-		left: 0;
-		top: 0;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		border-radius: 50%;
-		border-width: 1px;
-		border-style: solid;
-		white-space: nowrap;
-		background-color: black;
-		opacity: 0;
-		&.gf {
-			border-color: aqua;
-			color: aqua;
-			opacity: 1;
-		}
-		&.lf {
-			border-color: hotpink;
-			color: hotpink;
-			opacity: 1;
+		inset: 0;
+		pointer-events: none;
+		container-type: inline-size;
+		display: grid;
+		grid-template-columns: repeat(2, 46%);
+		justify-content: space-between;
+		align-content: start;
+		row-gap: 1%;
+		> b {
+			display: grid;
+			place-items: center;
+			box-sizing: border-box;
+			width: 100%;
+			aspect-ratio: 1;
+			min-width: 0;
+			border-radius: 50%;
+			border: 1px solid currentColor;
+			background: #08090df5;
+			font-size: 25cqw;
+			font-weight: normal;
+			line-height: 1;
+			overflow: hidden;
 		}
 	}
 }
