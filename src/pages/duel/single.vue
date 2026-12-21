@@ -150,7 +150,8 @@
 		connect : function () {
 			const selected = this.list[this.selected];
 			if (!selected || (selected[1] === 'Lucky' && !this.deck)) return;
-			const p2p = selected[1] === 'localhost' && mainGame.get.system(KEYS.SETTING_CHK_P2P) as boolean;
+			const host : boolean = selected[1] === 'localhost';
+			const p2p : boolean = host && (mainGame.get.system(KEYS.SETTING_CHK_P2P) as boolean);
 			emit('connect', {
 				name : this.name,
 				args : [{
@@ -166,7 +167,7 @@
 						drawCount : this.draw,
 						timeLimit : 0
 					},
-					p2p
+					host
 						? ''
 						: `Name=${selected[0]} Deck=${selected[1]} Dialog=${selected[2]}${this.rps ? ' Hand=1' : ''}`
 				],
