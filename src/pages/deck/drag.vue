@@ -244,9 +244,17 @@
 			if (count + chk > ct)
 				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_CARD_MAX, ct.toString()));
 
-			const limit : number | undefined = props.lflist?.credit_limits.get('genesys');
-			if (limit !== undefined && (page.totals.get('genesys') ?? 0) + chk * (props.lflist?.get.credit(card.id, 'genesys') ?? 0) > limit)
-				return err(mainGame.get.text(I18N_KEYS.DECK_RULE_GENESYS_MAX, limit));
+			const list : LFList | undefined = props.lflist;
+			if (chk && list) {
+				const values : Map<string, number> | undefined = list.credits.get(code);
+				if (values) {
+					for (const [key, value] of values) {
+						const limit : number | undefined = list.credit_limits.get(key);
+						if (value > 0 && limit !== undefined && (page.totals.get(key) ?? 0) + value > limit)
+							return err(`${key} ${mainGame.get.text(I18N_KEYS.DECK_RULE_GENESYS_MAX, limit)}`);
+					}
+				}
+			}
 			switch (name) {
 				case 'main':
 					if (cards[0].length + chk > (mainGame.get.system(KEYS.SETTING_CT_DECK_MAIN) as number))
