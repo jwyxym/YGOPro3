@@ -27,7 +27,6 @@ pub async fn init () -> Result<(
 	let mut data_manager: DataManager = DataManager::new();
 	let cards: Vec<ygopro3_card::Card> = ygopro3_game::get::cards().await?;
 	for i in cards {
-		let i: ygopro3_card::Card = i;
 		let (alias, rule_code): (u32, u32) = normalize_alias(i.code, i.alias);
 		data_manager.cards.insert(
 			i.code,

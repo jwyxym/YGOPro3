@@ -8406,7 +8406,7 @@ checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
 [[package]]
 name = "windbot-rs"
 version = "0.1.0"
-source = "git+https://github.com/jwyxym/windbot.git?branch=windbot-rs#857dbc321a8db1ea1f7387f867c8e4aafd32d28f"
+source = "git+https://github.com/jwyxym/windbot.git?branch=windbot-rs#c272ab4528d49e3f49de72ad99f5891faf39382c"
 dependencies = [
  "serde_json",
  "tokio",

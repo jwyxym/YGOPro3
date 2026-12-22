@@ -13,8 +13,11 @@ static BOT: OnceCell<WindBot> = OnceCell::const_new();
 
 pub async fn init () -> Result<(), Error> {
 	BOT.get_or_try_init(|| async {
-		let cards: Vec<Card> = ygopro3_game::get::cards().await?;
-		windbot_rs::load_cards(&cards)?;
+		ygopro3_game::get::cards_ptr(|cards: Vec<&Card>| {
+			windbot_rs::load_cards(cards)?;
+			Ok(())
+		})?;
+
 		Ok::<WindBot, Error>(WindBot::new())
 	}).await?;
 	Ok(())

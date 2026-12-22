@@ -108,6 +108,25 @@ pub async fn cards () -> Result<Vec<Card>, Error> {
 	Ok(cards.into_values().collect())
 }
 
+pub fn cards_ptr<T> (
+	callback: impl FnOnce(Vec<&Card>) -> Result<T, Error>
+) -> Result<T, Error> {
+	let game: &RwLock<Game> = GAME.get().ok_or(anyhow!("get game error"))?;
+	let game: RwLockReadGuard<'_, Game> = game.read();
+	let mut cards: BTreeMap<u32, &Card> = BTreeMap::new();
+
+	for pack in game.pack.values() {
+		if !pack.on {
+			continue;
+		}
+		for (k, v) in pack.db.content() {
+			cards.entry(*k).or_insert(v);
+		}
+	}
+
+	callback(cards.into_values().collect())
+}
+
 pub async fn system () -> Result<SystemReadGuard, Error> {
 	let game: &'static RwLock<Game> = GAME.get().ok_or(anyhow!("get game error"))?;
 	let game: RwLockReadGuard<'static, Game> = game.read();
