@@ -3,6 +3,7 @@ import * as CSS from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import mainGame from '@/script/game';
 import { I18N_KEYS } from '@/script/language/i18n';
 import { PHASE } from '@/pages/duel/ygo-protocol/network';
+import connect from '@/pages/duel/connect';
 
 class Btn {
 	three : CSS.CSS3DObject;
@@ -30,6 +31,11 @@ class Btn {
 	]);
 
 	phase = async (i : number) : Promise<void> => {
+		if (connect.replaying) {
+			this.span.innerText = this.map.get(i) ?? '';
+			this.span.classList.add('show');
+			return;
+		}
 		if (this.span.classList.contains('show')) {
 			this.span.classList.remove('show');
 			await mainGame.sleep(100);

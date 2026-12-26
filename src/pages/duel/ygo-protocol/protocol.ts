@@ -29,6 +29,12 @@ const SERVER = mainGame.get.text(I18N_KEYS.SERVER);
 type Protocol_Func = (msg : Msg, send : (msg : Msg) => Promise<void>) => Promise<void> | ((msg : Msg) => Promise<void>) | (() => Promise<void>);
 
 class Protocol {
+	private sound = async (key : string) : Promise<void> => {
+		if (connect.replaying)
+			return;
+		await voice.play.sound_effect(key);
+	};
+
 	heartbeat = {
 		timer : undefined as ReturnType<typeof setTimeout> | undefined,
 		socket : undefined as Udp | undefined,
@@ -106,7 +112,7 @@ class Protocol {
 		avatar : string;
 	}> = connect.wait.players) => {
 		msg = msg instanceof ChatMsg ? msg : player ? new ChatMsg(players[player].name, msg, players[player].avatar) : this.server_msg(msg);
-		if (!connect.chat.show)
+		if (!connect.replaying && !connect.chat.show)
 			toast.info((connect.wait.players.find(i => i.name === msg.name)
 					? msg.name + (msg.name.length > 0 ? ': ' : '')
 					: ''
@@ -116,7 +122,7 @@ class Protocol {
 	};
 	error = (msg : ChatMsg | string) => {
 		msg = msg instanceof ChatMsg ? msg : this.server_msg(msg);
-		if (!connect.chat.show)
+		if (!connect.replaying && !connect.chat.show)
 			toast.info(SERVER + ': ' + msg.msg);
 		chat.push(msg);
 	};
@@ -322,7 +328,8 @@ class Protocol {
 	};
 	stoc = new Map<number, Protocol_Func>([
 		[STOC.GAME_MSG, async (msg : Msg, send : (msg : Msg) => Promise<void>) => {
-			this.replay.push(msg.to_end().content);
+			if (!connect.replaying)
+				this.replay.push(msg.to_end().content);
 			const protocol = msg.read.uint8();
 			if (protocol === undefined)
 				return;
@@ -350,7 +357,7 @@ class Protocol {
 				await duel.update();
 				this.need_update = false;
 			}
-			if (__WEB__)
+			if (__WEB__ || connect.replaying)
 				await this.msg.get(protocol)?.(msg.to_end(), send);
 			else {
 				const extend = (await import('./extend')).default;
@@ -564,7 +571,7 @@ class Protocol {
 			if (player === undefined || name === undefined)
 				return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_PLAYERENTER),
+				this.sound(KEYS.SOUND_EFFECT_PLAYERENTER),
 				(async () => {
 					connect.wait.players[player].name = mainGame.get.system(KEYS.SETTING_CHK_HIDDEN_NAME)
 						&& connect.wait.self.position !== player ? mainGame.get.text(I18N_KEYS.HIDDEN_NAME)
@@ -596,7 +603,7 @@ class Protocol {
 					break;
 				default:
 					await Promise.all([
-						voice.play.sound_effect(KEYS.SOUND_EFFECT_PLAYERENTER),
+						this.sound(KEYS.SOUND_EFFECT_PLAYERENTER),
 						(async () => {
 							if (state < 4) {
 								connect.wait.players[state].name = connect.wait.players[player].name;
@@ -798,7 +805,8 @@ class Protocol {
 						duel.add.card(tp, loc[v], seq);
 			});
 			await duel.update();
-			await voice.play.bgm(KEYS.BATTLE_BGM);
+			if (!connect.replaying)
+				await voice.play.bgm(KEYS.BATTLE_BGM);
 		}],
 		[MSG.WIN, async (msg : Msg) => {
 			const player = msg.read.uint8();
@@ -1697,7 +1705,7 @@ class Protocol {
 		[MSG.SHUFFLE_DECK, async (msg : Msg) => {
 			const tp = this.to.player(msg.read.uint8() ?? 0);
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_SHUFFLE),
+				this.sound(KEYS.SOUND_EFFECT_SHUFFLE),
 				duel.sort.deck(tp)
 			]);
 		}],
@@ -1713,7 +1721,7 @@ class Protocol {
 				codes.push(code);
 			}
 			await Promise.all([
-				ct > 1 ? voice.play.sound_effect(KEYS.SOUND_EFFECT_SHUFFLE) : Promise.resolve(),
+				ct > 1 ? this.sound(KEYS.SOUND_EFFECT_SHUFFLE) : Promise.resolve(),
 				duel.sort.hand(tp, codes)
 			]);
 		}],
@@ -1729,7 +1737,7 @@ class Protocol {
 				codes.push(code);
 			}
 			await Promise.all([
-				ct > 1 ? voice.play.sound_effect(KEYS.SOUND_EFFECT_SHUFFLE) : Promise.resolve(),
+				ct > 1 ? this.sound(KEYS.SOUND_EFFECT_SHUFFLE) : Promise.resolve(),
 				duel.sort.ex_deck(tp)
 			]);
 		}],
@@ -1809,14 +1817,14 @@ class Protocol {
 					.forEach(i => i.seq = ps);
 			}
 			await Promise.all([
-				ct > 1 ? voice.play.sound_effect(KEYS.SOUND_EFFECT_SHUFFLE) : Promise.resolve(),
+				ct > 1 ? this.sound(KEYS.SOUND_EFFECT_SHUFFLE) : Promise.resolve(),
 				duel.update()
 			]);
 		}],
 		[MSG.NEW_TURN, async (msg : Msg) => {
 			const tp = this.to.player((msg.read.uint8() ?? 0) & 0x1);
 			connect.duel.turn = tp;
-			await voice.play.sound_effect(KEYS.SOUND_EFFECT_NEXTTURN);
+			await this.sound(KEYS.SOUND_EFFECT_NEXTTURN);
 			connect.duel.turns[tp] ++;
 			history.push(HISTORY.TURN, {
 				self : !tp,
@@ -1830,7 +1838,7 @@ class Protocol {
 			if (p === undefined)
 				return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_PHASE),
+				this.sound(KEYS.SOUND_EFFECT_PHASE),
 				phase.on(connect.duel.turn, p),
 				duel.btn?.phase(p) ?? Promise.resolve()
 			]);
@@ -1972,7 +1980,7 @@ class Protocol {
 			}
 			await Promise.all([
 				to.loc === from.loc && (reason & REASON.DESTROY)
-					? voice.play.sound_effect(KEYS.SOUND_EFFECT_DESTROYED)
+					? this.sound(KEYS.SOUND_EFFECT_DESTROYED)
 					: Promise.resolve(),
 				duel.update()
 			]);
@@ -2003,7 +2011,7 @@ class Protocol {
 			}
 		}],
 		[MSG.SET, async () => {
-			await voice.play.sound_effect(KEYS.SOUND_EFFECT_SET);
+			await this.sound(KEYS.SOUND_EFFECT_SET);
 			this.event = mainGame.get.strings.system(1601);
 		}],
 		[MSG.SWAP, async (msg : Msg) => {
@@ -2061,8 +2069,10 @@ class Protocol {
 		[MSG.SUMMONING, async (msg : Msg) => {
 			const code = msg.read.int32();
 			this.event = mainGame.get.strings.system(1603, mainGame.get.name(code));
+			if (connect.replaying)
+				return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_SUMMON),
+				this.sound(KEYS.SOUND_EFFECT_SUMMON),
 				mainGame.load.pic([code ?? 0]),
 				duel.summon_ani.play(code ?? 0)
 			]);
@@ -2073,8 +2083,10 @@ class Protocol {
 		[MSG.SPSUMMONING, async (msg : Msg) => {
 			const code = msg.read.int32();
 			this.event = mainGame.get.strings.system(1605, mainGame.get.name(code));
+			if (connect.replaying)
+				return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_SPECIALSUMMON),
+				this.sound(KEYS.SOUND_EFFECT_SPECIALSUMMON),
 				mainGame.load.pic([code ?? 0]),
 				duel.summon_ani.play(code ?? 0)
 			]);
@@ -2085,8 +2097,10 @@ class Protocol {
 		[MSG.FLIPSUMMONING, async (msg : Msg) => {
 			const code = msg.read.int32();
 			this.event = mainGame.get.strings.system(1607, mainGame.get.name(code));
+			if (connect.replaying)
+				return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_FLIP),
+				this.sound(KEYS.SOUND_EFFECT_FLIP),
 				mainGame.load.pic([code ?? 0]),
 				duel.summon_ani.play(code ?? 0)
 			]);
@@ -2128,7 +2142,7 @@ class Protocol {
 						number : connect.duel.chain.length
 					});
 					await Promise.all([
-						voice.play.sound_effect(KEYS.SOUND_EFFECT_ACTIVATE),
+						this.sound(KEYS.SOUND_EFFECT_ACTIVATE),
 						card.hint.activate(),
 						connect.duel.hint(code)
 					]);
@@ -2164,7 +2178,7 @@ class Protocol {
 			const ct = msg.read.uint8();
 			if (!ct) return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_EXPLODE),
+				this.sound(KEYS.SOUND_EFFECT_EXPLODE),
 				connect.duel.chain[ct - 1]?.hint.negative()
 			]);
 		}],
@@ -2217,7 +2231,7 @@ class Protocol {
 			});
 			
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_DRAW),
+				this.sound(KEYS.SOUND_EFFECT_DRAW),
 				duel.update(duel.draw(tp, ct, codes))
 			]);
 		}],
@@ -2226,7 +2240,7 @@ class Protocol {
 			const val = msg.read.int32();
 			if (val === undefined) return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_DAMAGE),
+				this.sound(KEYS.SOUND_EFFECT_DAMAGE),
 				connect.duel.player[tp].lose_lp(val)
 			]);
 			this.event = mainGame.get.strings.system(1613 + tp, val);
@@ -2236,7 +2250,7 @@ class Protocol {
 			const val = msg.read.int32();
 			if (val === undefined) return;
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_GAINLP),
+				this.sound(KEYS.SOUND_EFFECT_GAINLP),
 				connect.duel.player[tp].recover_lp(val)
 			]);
 			this.event = mainGame.get.strings.system(1615 + tp, val);
@@ -2267,7 +2281,7 @@ class Protocol {
 				return;
 			cards[1]
 				.set.equip(cards[0]);
-			await voice.play.sound_effect(KEYS.SOUND_EFFECT_EQUIP);
+			await this.sound(KEYS.SOUND_EFFECT_EQUIP);
 		}],
 		[MSG.LPUPDATE, async (msg : Msg) => {
 			const tp = this.to.player(msg.read.uint8() ?? 0);
@@ -2300,7 +2314,7 @@ class Protocol {
 			if (card) {
 				card.set.counter(type, ct, true);
 				await Promise.all([
-					voice.play.sound_effect(KEYS.SOUND_EFFECT_ADDCOUNTER),
+					this.sound(KEYS.SOUND_EFFECT_ADDCOUNTER),
 					card.update()
 				]);
 			}
@@ -2321,7 +2335,7 @@ class Protocol {
 			if (card) {
 				card.set.counter(type, - ct, true);
 				await Promise.all([
-					voice.play.sound_effect(KEYS.SOUND_EFFECT_REMOVECOUNTER),
+					this.sound(KEYS.SOUND_EFFECT_REMOVECOUNTER),
 					card.update()
 				]);
 			}
@@ -2373,7 +2387,7 @@ class Protocol {
 				});
 			}
 			await Promise.all([
-				voice.play.sound_effect(KEYS.SOUND_EFFECT_ATTACK),
+				this.sound(KEYS.SOUND_EFFECT_ATTACK),
 				duel.attack(...(cards as [Client_Card, Client_Card | undefined]))
 			]);
 		}],
@@ -2414,6 +2428,8 @@ class Protocol {
 				const value = mainGame.get.strings.system(pos ? 60 : 61);
 				result.push(value);
 				str += ` [${value}] `;
+				if (connect.replaying)
+					continue;
 				await Promise.all([
 					rollCoin({
 						result : pos ? 'front' : 'back',
@@ -2421,7 +2437,7 @@ class Protocol {
 						stay : 550,
 						size : 80
 					}),
-					voice.play.sound_effect(KEYS.SOUND_EFFECT_COINFLIP)
+					this.sound(KEYS.SOUND_EFFECT_COINFLIP)
 				]);
 			}
 			this.hint(str);
@@ -2441,6 +2457,8 @@ class Protocol {
 				const dot = msg.read.uint8() ?? 0;
 				result.push(dot);
 				str += ` [${dot}] `;
+				if (connect.replaying)
+					continue;
 				await Promise.all([
 					rollDice({
 						sides : 6,
@@ -2451,7 +2469,7 @@ class Protocol {
 						diceColor : 'white',
 						dotColor : 'black'
 					}),
-					voice.play.sound_effect(KEYS.SOUND_EFFECT_DICEROLL)
+					this.sound(KEYS.SOUND_EFFECT_DICEROLL)
 				]);
 			}
 			this.hint(str);
@@ -2463,6 +2481,8 @@ class Protocol {
 			});
 		}],
 		[MSG.ROCK_PAPER_SCISSORS, async () => {
+			if (connect.replaying)
+				return;
 			connect.duel.rps.head = CTOS.RESPONSE;
 			connect.duel.rps.show = true;
 		}],

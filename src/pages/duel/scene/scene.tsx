@@ -49,6 +49,8 @@ class _Duel {
 
 	animate = (time : number) => {
 		this.animation_id = requestAnimationFrame(this.animate);
+		if (connect.replaying)
+			return;
 		
 		if (this.interval) {
 			if (time - this.time < this.interval)
@@ -92,6 +94,8 @@ class _Duel {
 
 	confrim = {
 		hand : async (cards : Array<Client_Card>) : Promise<void> => {
+			if (connect.replaying)
+				return;
 			const tls = gsap.timeline();
 			const turn = (el : HTMLCardsElement, pic : string) : gsap.core.Timeline => {
 				const tl = gsap.timeline();
@@ -157,6 +161,8 @@ class _Duel {
 			await tls.then();
 		},
 		decktop : async (cards : Array<Client_Card>) : Promise<void> => {
+			if (connect.replaying)
+				return;
 			for (const card of cards) {
 				const tl = gsap.timeline();
 				const img = card.get.el.img();
@@ -248,10 +254,14 @@ class _Duel {
 			return tl;
 		},
 		deck : async (owner : 0 | 1) : Promise<void> => {
+			if (connect.replaying)
+				return;
 			const tl = this.sort.on(owner, LOCATION.DECK);
 			await tl.then();
 		},
 		ex_deck : async (owner : 0 | 1) : Promise<void> => {
+			if (connect.replaying)
+				return;
 			const tl = this.sort.on(owner, LOCATION.EXTRA);
 			await tl.then();
 		},
@@ -266,7 +276,7 @@ class _Duel {
 			if (!cards.length)
 				return cards;
 			await mainGame.load.pic(hands);
-			if (cards.length > 1) {
+			if (!connect.replaying && cards.length > 1) {
 				const center : number = cards.reduce((sum : number, card : Client_Card) : number => sum + card.three.position.x, 0) / cards.length;
 				const tl : gsap.core.Timeline = gsap.timeline();
 				cards.forEach((card : Client_Card) : void => {
@@ -285,7 +295,7 @@ class _Duel {
 				card.set.id(code);
 			});
 			await Promise.all(cards.map((card : Client_Card) : Promise<void> => card.update()));
-			if (cards.length > 1) {
+			if (!connect.replaying && cards.length > 1) {
 				const tl : gsap.core.Timeline = gsap.timeline();
 				cards.forEach((card : Client_Card) : void => {
 					const axis : Axis = Axis.computed.card(card);
@@ -323,6 +333,8 @@ class _Duel {
 	};
 
 	attack = async (a : Client_Card, d ?: Client_Card) : Promise<[Client_Card, Client_Card | undefined]> => {
+		if (connect.replaying)
+			return [a, d];
 		const tl = gsap.timeline();
 		const loc = [
 			Axis.computed.card(a),
@@ -570,10 +582,10 @@ class _Duel {
 		}
 	}
 
-	update = async (cards : Array<Client_Card> = []) : Promise<void> => {
+	update = async (cards : Array<Client_Card> = [], instant : boolean = false) : Promise<void> => {
 		if (cards.length)
 			await Promise
-				.all(cards.map(i => i.update()));
+				.all(cards.map(i => i.update(instant)));
 		else {
 			for (let tp = 0; tp < 2; tp ++) {
 				const cards = this.get.cards()
@@ -618,7 +630,7 @@ class _Duel {
 			}
 				
 			await Promise
-				.all(this.cards.map(i => i.update()));
+				.all(this.cards.map(i => i.update(instant)));
 			if (connect.duel.card instanceof Client_Card)
 				duel.activate?.on(
 					connect.duel.card,

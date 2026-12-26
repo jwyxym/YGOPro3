@@ -2,6 +2,7 @@ import { defineComponent } from 'vue';
 import mainGame from '@/script/game';
 import { I18N_KEYS } from '@/script/language/i18n';
 import { PHASE } from '@/pages/duel/ygo-protocol/network';
+import connect from '@/pages/duel/connect';
 import './phase.scss';
 
 class _Phase {
@@ -24,6 +25,8 @@ class _Phase {
 		[PHASE.END, mainGame.get.text(I18N_KEYS.DUEL_PHASE_END)],
 	]);
 	on = async (tp : 0 | 1, phase : number) : Promise<void> => {
+		if (connect.replaying)
+			return;
 		const element : HTMLDivElement | null = this.element;
 		if (!element) return;
 		this.animation?.cancel();

@@ -302,5 +302,9 @@ En_US[I18N_KEYS.DUEL_HISTORY_CHAIN_SOLVED] = 'Resolving chain [{:?}]';
 En_US[I18N_KEYS.DUEL_HISTORY_TURN] = 'Turn {:?}';
 En_US[I18N_KEYS.DUEL_SAVE_REPLAY] = 'Save Replay';
 En_US[I18N_KEYS.DUEL_REPLAY_END] = 'Replay Ended';
+En_US[I18N_KEYS.REPLAY_PREVIOUS] = 'Previous';
+En_US[I18N_KEYS.REPLAY_PAUSE] = 'Pause';
+En_US[I18N_KEYS.REPLAY_RESUME] = 'Resume';
+En_US[I18N_KEYS.REPLAY_NEXT] = 'Next';
 
 export default En_US;

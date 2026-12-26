@@ -104,7 +104,10 @@ class Client_Card {
 			const dom = document.createElement('div');
 			dom.classList.add('ygopro3__duel__card', 'font-atk');
 			dom.appendChild(this.init.img(mainGame.back.pic));
-			setTimeout(() => dom.classList.add('show'), 0);
+			if (connect.replaying)
+				dom.classList.add('show');
+			else
+				setTimeout(() => dom.classList.add('show'), 0);
 			return new CSS.CSS3DObject(dom);
 		},
 		img : (src : string) : HTMLDivElement => {
@@ -245,6 +248,8 @@ class Client_Card {
 
 	set = {
 		selected : async () : Promise<void> => {
+			if (connect.replaying)
+				return;
 			this.get.el.border('select').classList.toggle('show');
 			await mainGame.sleep(200);
 		},
@@ -396,7 +401,9 @@ class Client_Card {
 		}
 	};
 
-	update = async () : Promise<void> => {
+	update = async (instant : boolean = false) : Promise<void> => {
+		if (connect.replaying && !instant)
+			return;
 		const status = async () : Promise<void> => {
 			this.need_change.status = false;
 			const img : HTMLCardsElement = this.get.el.img();
@@ -406,7 +413,7 @@ class Client_Card {
 				&& !!(this.pos & POS.FACEUP);
 			if (img.classList.contains('forbbiden') !== invalid) {
 				img.classList.toggle('forbbiden', invalid);
-				await mainGame.sleep(200);
+				if (!instant) await mainGame.sleep(200);
 			}
 		}
 		const activate = async () : Promise<void> => {
@@ -446,7 +453,7 @@ class Client_Card {
 					img.classList.add('set');
 					break;
 			}
-			await mainGame.sleep(100);
+			if (!instant) await mainGame.sleep(100);
 		};
 		const counter = () : gsap.core.Timeline | void => {
 			if (!this.need_change.counter) return;
@@ -722,7 +729,7 @@ class Client_Card {
 					chain.classList.remove('show');
 				}
 			}
-			return await mainGame.sleep(100);
+			if (!instant) await mainGame.sleep(100);
 		};
 		const onfield : boolean = !!(this.pos & POS.FACEUP
 			&& (this.location & LOCATION.ONFIELD)
@@ -747,7 +754,8 @@ class Client_Card {
 			if (tls.length) {
 				const tl = gsap.timeline();
 				tls.forEach(i => tl.add(i));
-				await tl.then();
+				if (instant) tl.progress(1);
+				else await tl.then();
 			}
 		};
 		if (this.clicked && !(this.location & LOCATION.HAND))
@@ -823,6 +831,8 @@ class Client_Card {
 
 	hint = {
 		activate : async () : Promise<void> => {
+			if (connect.replaying)
+				return;
 			const img = this.get.el.img();
 			if (img.classList.contains('activated'))
 				return;
@@ -831,6 +841,8 @@ class Client_Card {
 			img.classList.remove('activated');
 		},
 		negative : async () : Promise<void> => {
+			if (connect.replaying)
+				return;
 			const img = this.get.el.img();
 			if (img.classList.contains('disable'))
 				return;
@@ -839,6 +851,8 @@ class Client_Card {
 			img.classList.remove('disable');
 		},
 		selected : async () : Promise<void> => {
+			if (connect.replaying)
+				return;
 			const tl = gsap.timeline();
 			if ((this.location & LOCATION.OVERLAY)
 				|| !(this.location & (LOCATION.ONFIELD | LOCATION.HAND))

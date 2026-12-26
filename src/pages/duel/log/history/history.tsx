@@ -5,6 +5,7 @@ import mainGame from '@/script/game';
 import { I18N_KEYS } from '@/script/language/i18n';
 
 import { PHASE } from '@/pages/duel/ygo-protocol/network';
+import connect from '@/pages/duel/connect';
 
 import Pic from './pic';
 import Desc from './desc';
@@ -66,6 +67,8 @@ class _History {
 		async () => {
 			const msg = type instanceof HistoryMsg ? type as HistoryMsg : new HistoryMsg(type, content!, this.msg.length);
 			this.msg.push(msg);
+			if (connect.replaying)
+				return;
 			await nextTick();
 			if (!this.element) return;
 			const { scrollTop, scrollHeight, clientHeight } = this.element;

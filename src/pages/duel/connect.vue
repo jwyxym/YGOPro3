@@ -1,5 +1,5 @@
 <template>
-	<main class = 'ygopro3__duel'>
+	<main class = 'ygopro3__duel' :class = '{ replaying : connect.replaying }'>
 		<TransitionGroup tag = 'div' name = 'opacity'>
 			<Single
 				v-if = '!connect.state && !model'
@@ -140,13 +140,13 @@
 					).then(async i => i ? await connect.send?.(new Msg().write.uint8(CTOS.SURRENDER))
 						: undefined)
 				"
-				v-show = 'connect.state === 2'
+				v-show = 'connect.state === 2 && !replay.on'
 				key = '2'
 			/>
 			<Button
 				:content = 'mainGame.get.text(connect.state === 3 ? I18N_KEYS.CONFIRM : I18N_KEYS.DUEL_DECK_CONFIRM)'
 				@click = 'update_side'
-				v-show = 'connect.state >= 3'
+				v-show = 'connect.state >= 3 && !replay.on'
 				key = '3'
 			/>
 			<Button
@@ -156,7 +156,7 @@
 					await mainGame.sleep(100);
 					side.show = true;
 				}'
-				v-show = 'connect.state === 3'
+				v-show = 'connect.state === 3 && !replay.on'
 				key = '4'
 			/>
 			<Button
@@ -167,7 +167,7 @@
 			/>
 			<var-menu
 				:close-on-click-reference = 'true'
-				v-show = 'connect.state'
+				v-show = 'connect.state && !replay.on'
 				placement = 'top-start'
 				key = '6'
 				v-model:show = 'page.chain.show'
@@ -204,6 +204,24 @@
 				@click = 'connect.duel.select.chain.confirm'
 				v-show = 'connect.state === 2 && connect.duel.select.chain.show'
 				key = '7'
+			/>
+			<Button
+				v-show = 'connect.state === 2 && replay.on'
+				:content = 'mainGame.get.text(replay.paused ? I18N_KEYS.REPLAY_RESUME : I18N_KEYS.REPLAY_PAUSE)'
+				:disabled = 'replay.lock'
+				@click = 'replay.toggle()'
+			/>
+			<Button
+				v-show = 'connect.state === 2 && replay.on && replay.paused'
+				:content = 'mainGame.get.text(I18N_KEYS.REPLAY_NEXT)'
+				:disabled = 'replay.lock'
+				@click = 'replay.step(1)'
+			/>
+			<Button
+				v-show = 'connect.state === 2 && replay.on && replay.paused'
+				:content = 'mainGame.get.text(I18N_KEYS.REPLAY_PREVIOUS)'
+				:disabled = 'replay.lock || !replay.paused'
+				@click = 'replay.step(-1)'
 			/>
 		</div>
 		<TransitionGroup tag = 'div' name = 'bottom_in'>
@@ -359,7 +377,7 @@
 	</main>
 </template>
 <script setup lang = 'ts'>
-	import { onUnmounted, reactive, toRaw, watch } from 'vue';
+	import { computed, onUnmounted, reactive, toRaw, watch } from 'vue';
 	import { Replay3D } from './ygo-protocol/yrp3d';
 
 	import Button from '@/ui/button.vue';
@@ -428,6 +446,59 @@
 		el : null as InstanceType<typeof Side> | null
 	});
 
+	const replay = reactive({
+		on : computed(() => connect.protocol instanceof Replay3D),
+		lock : false,
+		paused : false,
+		toggle : async function () {
+			const queue = connect.protocol?.queue;
+			if (!queue || !this.on || this.lock)
+				return;
+			this.lock = true;
+			try {
+				queue.isPaused ? queue.start() : queue.pause();
+				this.paused = queue.isPaused;
+				if (this.paused)
+					await queue.onPendingZero();
+			} finally {
+				this.lock = false;
+			}
+		},
+		step : async function (i : - 1 | 1) : Promise<void> {
+			const protocol = connect.protocol as Replay3D | undefined;
+			const queue = connect.protocol?.queue;
+			if (!protocol || !queue || !queue.size || !this.on || this.lock || (i < 0 && protocol.step <= 1))
+				return;
+			this.lock = true;
+			try {
+				if (i > 0) {
+					queue.once('active', () => {
+						if (queue.size > 1)
+							queue.pause();
+					});
+					queue.start();
+					await queue.onPendingZero();
+				} else {
+					connect.replaying = true;
+					connect.resetReplay();
+					if (duel.btn) {
+						duel.btn.span.textContent = '';
+						duel.btn.span.classList.remove('show');
+					}
+					await Promise.all(duel.plaids.map((zone : Plaid) : Promise<void> => zone.set.forbbiden(false)));
+					while (duel.cards.length)
+						duel.remove.card(duel.cards[duel.cards.length - 1]);
+					await protocol.seek(protocol.step - 1);
+					await duel.update([], true);
+				}
+			} finally {
+				if (i < 0)
+					connect.replaying = false;
+				this.lock = false;
+			}
+		}
+	});
+
 	onUnmounted(connect.clear);
 
 	const exit = async () => connect.state ? (async () => {
@@ -463,6 +534,10 @@
 				));
 		else close();
 	});
+	watch(() => replay.on, () => {
+		replay.lock = false;
+		replay.paused = false;
+	});
 	
 	const props = defineProps<{
 		/*
@@ -475,6 +550,10 @@
 </script>
 <style scoped lang = 'scss'>
 	main {
+		&.replaying :deep(*) {
+			transition: none !important;
+			animation: none !important;
+		}
 		position: relative;
 		height: calc(var(--height) * 0.9);
 		width: calc(var(--width) * 0.9);

@@ -46,6 +46,7 @@
 <script setup lang = 'ts'>
 	import { reactive, watch, useTemplateRef } from 'vue';
 	import mainGame from '@/script/game';
+	import connect from '@/pages/duel/connect';
 
 	const countdown = useTemplateRef('countdown');
 	const lp = reactive({
@@ -68,7 +69,7 @@
 	}>();
 
 	watch(() => { return props.lp; }, (n : number, previous : number | undefined) : void => {
-		lp.from = previous ?? n;
+		lp.from = connect.replaying ? n : previous ?? n;
 		lp.to = n;
 	}, { immediate : true });
 

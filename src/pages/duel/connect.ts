@@ -118,27 +118,33 @@ class Player {
 	};
 	async change_lp (lp : number) : Promise<void> {
 		const difference : number = lp - this.lp;
-		if (difference) {
+		if (!connect.replaying && difference) {
 			this.lp_effect.value = difference;
 			this.lp_effect.id ++;
 		}
 		this.lp = lp;
+		if (connect.replaying)
+			return;
 		await mainGame.sleep(600);
 	};
 	async lose_lp (lp : number) : Promise<void> {
-		if (lp) {
+		if (!connect.replaying && lp) {
 			this.lp_effect.value = - lp;
 			this.lp_effect.id ++;
 		}
 		this.lp -= lp;
+		if (connect.replaying)
+			return;
 		await mainGame.sleep(600);
 	};
 	async recover_lp (lp : number) : Promise<void> {
-		if (lp) {
+		if (!connect.replaying && lp) {
 			this.lp_effect.value = lp;
 			this.lp_effect.id ++;
 		}
 		this.lp += lp;
+		if (connect.replaying)
+			return;
 		await mainGame.sleep(600);
 	};
 };
@@ -153,6 +159,8 @@ class Duel {
 	about : number =  0;
 	hint_pic = '';
 	hint = async (code : number) : Promise<void> => {
+		if (connect.replaying)
+			return;
 		await mainGame.load.pic([code]);
 		connect.duel.hint_pic = mainGame.get.card(code).pic;
 		await mainGame.sleep(400);
@@ -222,6 +230,18 @@ class Duel {
 };
 const connect = reactive({
 	debouncing : false,
+	replaying : false,
+	resetReplay : () : void => {
+		const duel : Duel = new Duel();
+		duel.player[0].name = connect.duel.player[0].name;
+		duel.player[1].name = connect.duel.player[1].name;
+		duel.chaining = connect.duel.chaining;
+		connect.duel = duel;
+		history.queue.clear();
+		history.clear();
+		chat.queue.clear();
+		chat.clear();
+	},
 	state : 0 as 0 | 1 | 2 | 3 | 4,
 	wait : new Wait(),
 	duel : new Duel(),

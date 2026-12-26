@@ -148,6 +148,8 @@ class Plaid {
 			this.child.classList.contains('disable')
 				? this.child.classList.remove('disable')
 				: this.child.classList.add('disable');
+			if (connect.replaying)
+				return;
 			await mainGame.sleep(200);
 		},
 		forbbiden : async (value : boolean = !this.forbbiden) : Promise<void> => {
@@ -155,6 +157,8 @@ class Plaid {
 				return;
 			this.forbbiden = value;
 			this.child.classList.toggle('forbbiden', value);
+			if (connect.replaying)
+				return;
 			await mainGame.sleep(200);
 		},
 		selected: async () : Promise<void> => {
@@ -162,6 +166,8 @@ class Plaid {
 			this.child.classList.contains('selected')
 				? this.child.classList.remove('selected')
 				: this.child.classList.add('selected');
+			if (connect.replaying)
+				return;
 			await mainGame.sleep(200);
 		}
 	};
