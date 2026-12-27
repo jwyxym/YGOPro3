@@ -28,7 +28,7 @@ class Pic_Recognizer {
 		}
 	};
 
-	on = async (file : string | Blob) : Promise<Deck> => {
+	on = async (file : Blob) : Promise<Deck> => {
 		const deck = new Deck({
 			main : [],
 			side : [],
@@ -36,29 +36,18 @@ class Pic_Recognizer {
 			name : ''
 		});
 		deck.is_new();
+		let path : string | undefined = undefined;
 		try {
 			if (!this.recognizer)
 				throw 'recognizer init error';
 
-			const path = await (async () => {
-				if (__WEB__)
-					return URL.createObjectURL(file as Blob);
-				else if (__ANDROID__) {
-					const { readFile } = await import('@tauri-apps/plugin-fs');
-					const buffer = await readFile(file as string);
-					return URL.createObjectURL(new Blob([buffer]));
-				} else {
-					const { convertFileSrc } = await import('@tauri-apps/api/core');
-					return convertFileSrc(file as string);
-				}
-			})();
+			path = URL.createObjectURL(file);
 			const img = new Image();
 			img.crossOrigin = 'anonymous';
-			img.src = path;
-
 			await new Promise<void>((resolve, reject) => {
 				img.onload = () => resolve();
 				img.onerror = () => reject('img load failed');
+				img.src = path!;
 			});
 
 			const result = (await this.recognizer.recognizeImage(img, {
@@ -67,9 +56,6 @@ class Pic_Recognizer {
 			const cards = result
 				.map(i => i.matches[0]?.id)
 				.filter(i => i);
-			if (path.startsWith('blob:http'))
-				URL.revokeObjectURL(path);
-
 			for (const id of cards) {
 				const c = mainGame.get.card(id);
 				if (!c.id)
@@ -79,6 +65,9 @@ class Pic_Recognizer {
 			}
 		} catch (e) {
 			await invoke.log.write(e);
+		} finally {
+			if (path)
+				URL.revokeObjectURL(path);
 		}
 		return deck;
 	}

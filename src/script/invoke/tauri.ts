@@ -106,6 +106,7 @@ class Invoke extends BaseInvoke {
 			}
 		},
 		get_pic : async (deck : Array<number>) : Promise<Array<[number, string]>> => {
+			const urls : Array<string> = [];
 			try {
 				if (!deck.length) return [];
 				const buffer = new ArrayBuffer(Math.max(1024, deck.length * 5 + 1));
@@ -117,11 +118,16 @@ class Invoke extends BaseInvoke {
 					bincode.Collection(bincode.Tuple(bincode.u32, bincode.Collection(bincode.u8)))
 				), result).value as [Array<[number, string]>, Array<[number, Array<number>]>];
 				const jpeg_header = [255, 216, 255, 224, 0, 16, 74, 70];
-				const buffer_url : Array<[number, string]> = pics[1].map(i =>[i[0], URL.createObjectURL(new Blob([new Uint8Array(i[1])], {
-					type : i[1].slice(0, 8).every((v, i) => jpeg_header[i] === v) ? 'image/jpeg' : 'image/png'
-				}))]);
+				const buffer_url : Array<[number, string]> = pics[1].map((i : [number, Array<number>]) : [number, string] => {
+					const url : string = URL.createObjectURL(new Blob([new Uint8Array(i[1])], {
+						type : i[1].slice(0, 8).every((v : number, index : number) : boolean => jpeg_header[index] === v) ? 'image/jpeg' : 'image/png'
+					}));
+					urls.push(url);
+					return [i[0], url];
+				});
 				return [pics[0], buffer_url].flat();
 			} catch (error) {
+				urls.forEach((url : string) : void => URL.revokeObjectURL(url));
 				await this.log.write(error);
 				return [];
 			}

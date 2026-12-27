@@ -292,7 +292,7 @@ class Game {
 		this.cards.forEach(i => i.clear());
 		for (const i of [CONSTANT.KEYS.BACKI, CONSTANT.KEYS.BACKII]) {
 			const url = this.get.textures(CONSTANT.KEYS.OTHER, i) as string;
-			if (url.startsWith('blob:http'))
+			if (url.startsWith('blob:'))
 				URL.revokeObjectURL(url);
 		}
 	};

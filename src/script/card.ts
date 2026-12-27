@@ -112,7 +112,7 @@ class Card {
 	};
 
 	clear = () : void => {
-		if (this.pic.startsWith('blob:http'))
+		if (this.pic.startsWith('blob:'))
 			URL.revokeObjectURL(this.pic);
 	};
 

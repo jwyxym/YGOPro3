@@ -19,7 +19,7 @@
 							<Button
 								v-show = 'page.yolo'
 								:content = 'mainGame.get.text(I18N_KEYS.DECK_INPUT_BY_PIC)'
-								@click = 'input.by_pic'
+								@click = 'input.pic()'
 								:loading = 'input.loading'
 							/>
 						</div>
@@ -116,16 +116,21 @@
 				@exit = 'page.offdeck'
 			/>
 		</transition>
+		<Cropper
+			ref = 'cropper'
+			@confirm = 'input.pic_confirm($event)'
+		/>
 	</div>
 </template>
 <script setup lang = 'ts'>
-	import { computed, reactive, onMounted } from 'vue';
+	import { computed, reactive, onMounted, useTemplateRef } from 'vue';
 	import { RecycleScroller } from 'vue-virtual-scroller';
 
 	import DeckPage from './deck.vue';
 	import Button from '@/ui/button.vue';
 	import Input from '@/ui/input.vue';
 	import dialog from '@/ui/dialog';
+	import Cropper from '@/ui/cropper.vue';
 	import { toast } from '@/pages/toast/toast';
 
 	import Deck from './deck';
@@ -157,6 +162,7 @@
 		}>;
 	};
 
+	const cropper = useTemplateRef<InstanceType<typeof Cropper>>('cropper');
 	const page = reactive({
 		yolo : __YOLO__,
 		list : true,
@@ -289,7 +295,7 @@
 				this.clear();
 			};
 		},
-		by_pic : async function () : Promise<void> {
+		pic : async function () : Promise<void> {
 			const f = await file({
 				multiple: false,
 				directory: false,
@@ -300,10 +306,15 @@
 			});
 			if (f) {
 				this.loading = true;
-				const deck = await recognizer.on(f);
-				await page.indeck(deck);
-				this.loading = false;
+				await cropper.value?.init(f);
 			}
+		},
+		pic_confirm : async function (f : Blob | null) : Promise<void> {
+			if (f) {
+				const deck : Deck = await recognizer.on(f);
+				await page.indeck(deck);
+			}
+			this.loading = false;
 		},
 		clear : function () : void {
 			this.value = '';

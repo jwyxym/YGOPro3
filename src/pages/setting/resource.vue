@@ -133,7 +133,7 @@
 					pic = `${convertFileSrc(f as string)}?t=${Date.now()}`;
 					v = f as string;
 				}
-				if (i.pic.startsWith('blob:http'))
+				if (i.pic.startsWith('blob:'))
 					URL.revokeObjectURL(i.pic);
 				i.pic = pic;
 				mainGame.textures.get(KEYS.OTHER)?.set(i.key, pic);
@@ -142,7 +142,7 @@
 			close : async (i : Back) => {
 				if (!i.pic)
 					return;
-				if (i.pic.startsWith('blob:http'))
+				if (i.pic.startsWith('blob:'))
 					URL.revokeObjectURL(i.pic);
 				i.pic = '';
 				mainGame.textures.get(KEYS.OTHER)?.set(i.key, '');

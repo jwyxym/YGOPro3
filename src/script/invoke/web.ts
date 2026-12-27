@@ -102,6 +102,7 @@ class Invoke extends BaseInvoke {
 			btn : Map<string, [string, string]>,
 			avatar : Array<string>,
 		}> => {
+			const urls : Array<string> = [];
 			try {
 				const [i, b] = await Promise.all([
 					http.get<string>('./config/resource.toml', 'text'),
@@ -118,10 +119,13 @@ class Invoke extends BaseInvoke {
 				const back = new Map(b);
 				const back_i = back.get(CONSTANT.KEYS.BACKI);
 				const back_ii = back.get(CONSTANT.KEYS.BACKII);
-				if (back_i)
-					other.set(CONSTANT.KEYS.BACKI, URL.createObjectURL(back_i));
-				if (back_ii)
-					other.set(CONSTANT.KEYS.BACKII, URL.createObjectURL(back_ii));
+				for (const [key, blob] of [[CONSTANT.KEYS.BACKI, back_i], [CONSTANT.KEYS.BACKII, back_ii]] as Array<[string, Blob | undefined]>) {
+					if (!blob)
+						continue;
+					const url : string = URL.createObjectURL(blob);
+					urls.push(url);
+					other.set(key, url);
+				}
 				return {
 					ot : new Map(Object.entries(data.ot).map(i => [Number(i[0]), path(i[1] as string)])),
 					attribute : new Map(Object.entries(data.attribute).map(i => [Number(i[0]), path(i[1] as string)])),
@@ -142,6 +146,7 @@ class Invoke extends BaseInvoke {
 					other
 				};
 			} catch (error) {
+				urls.forEach((url : string) : void => URL.revokeObjectURL(url));
 				await this.log.write(error);
 				return {
 					ot : new Map(),

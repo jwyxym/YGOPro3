@@ -49,6 +49,7 @@
 		"@varlet/ui": "^3.11.3",
 		"bincode-ts": "^1.0.0",
 		"buffer": "^6.0.3",
+		"cropperjs": "^1.6.2",
 		"dglab-kit": "^1.0.2",
 		"fake-qq-ui": "^0.3.4",
 		"gsap": "^3.13.0",
