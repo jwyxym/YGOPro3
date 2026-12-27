@@ -1,5 +1,6 @@
 <template>
 	<var-input
+		autocomplete = 'off'
 		:variant = "variant ? variant : 'standard'"
 		:placeholder = 'placeholder'
 		:rules = 'rules'

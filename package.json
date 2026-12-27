@@ -29,7 +29,7 @@
 		"h5:build": "node .ci/build-html.cjs build"
 	},
 	"dependencies": {
-		"@chenglou/pretext": "^0.0.4",
+		"@chenglou/pretext": "^0.0.5",
 		"@esotericsoftware/spine-pixi-v8": "4.2.120",
 		"@jwyxym/coin": "^0.0.2",
 		"@jwyxym/dice": "^0.0.2",
@@ -56,7 +56,7 @@
 		"hotkeys-js": "^4.0.3",
 		"idb": "^8.0.3",
 		"lodash": "^4.17.23",
-		"mathjs": "^15.1.0",
+		"mathjs": "^15.2.0",
 		"matter-js": "^0.20.0",
 		"p-queue": "^9.1.0",
 		"pixi.js": "8.16.0",
@@ -87,8 +87,12 @@
 		"mark.js": "^8.11.1",
 		"sass-embedded": "^1.90.0",
 		"typescript": "~5.6.2",
-		"vite": "^8.3.5",
+		"vite": "^8.3.7",
 		"vite-plugin-static-copy": "^4.1.1",
 		"vue-tsc": "^2.1.10"
+	},
+	"allowScripts": {
+		"@parcel/watcher@2.5.1": true,
+		"protobufjs@7.6.2": true
 	}
 }
