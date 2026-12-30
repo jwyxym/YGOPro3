@@ -82,6 +82,14 @@
 						<var-checkbox v-model = 'page.no_chk'/>
 					</template>
 				</var-cell>
+				<var-cell
+					:title = 'mainGame.get.text(I18N_KEYS.SINGLE_P2P)'
+					v-if = "page.list[page.selected]?.[1] === 'localhost'"
+				>
+					<template #extra>
+						<var-checkbox v-model = 'page.p2p'/>
+					</template>
+				</var-cell>
 				<div
 					class = 'select'
 					v-if = "page.list[page.selected]?.[1] === 'Lucky'"
@@ -129,6 +137,7 @@
 	import Deck from '@/pages/deck/deck';
 
 	const page = reactive({
+		p2p : mainGame.get.system(KEYS.SETTING_CHK_P2P) as boolean,
 		deck : undefined as undefined | Deck,
 		lflist : (mainGame.get.system(KEYS.SETTING_SINGLE_LFLIST) as string) || undefined,
 		selected : -1,
@@ -177,6 +186,7 @@
 		}
 	});
 
+	watch(() => page.p2p, (value : boolean) => { mainGame.set.system(KEYS.SETTING_CHK_P2P, value); });
 	watch(() => page.lflist, (value : string | undefined) => { mainGame.set.system(KEYS.SETTING_SINGLE_LFLIST, value ?? ''); });
 	watch(() => page.start_lp, (value : number) => { mainGame.set.system(KEYS.SETTING_SINGLE_START_LP, value); });
 	watch(() => page.start_hand, (value : number) => { mainGame.set.system(KEYS.SETTING_SINGLE_START_HAND, value); });

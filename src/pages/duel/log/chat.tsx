@@ -55,7 +55,10 @@ const Chat  = defineComponent({
 				el.style.scrollBehavior = 'smooth';
 			}
 		});
-		return () => <div class = 'chat no-scrollbar' ref = {(el) => chat.element = el as HTMLDivElement | null}>
+		return () => <div
+			class = 'chat no-scrollbar able-copy'
+			ref = {(el) => chat.element = el as HTMLDivElement | null}
+		>
 			{chat.msg.map(i =>
 				<q-text
 					name = {i.name}

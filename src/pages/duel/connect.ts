@@ -21,7 +21,7 @@ import * as Selecter from './selecter/selecter';
 import type Client_Card from './scene/client_card';
 
 import { history } from './log/history/history';
-import { chat } from './log/chat';
+import { chat, ChatMsg } from './log/chat';
 
 class Wait {
 	players = [
@@ -373,6 +373,8 @@ const connect = reactive({
 											return;
 										const address = await invoke.p2p.host(port);
 										if (address) {
+											const SERVER = mainGame.get.text(I18N_KEYS.SERVER);
+											chat.push(new ChatMsg(SERVER, address, mainGame.get.avatar(2)))
 											await copy(address);
 											toast.info(mainGame.get.text(I18N_KEYS.SINGLE_P2P_SUCCESS));
 										} else

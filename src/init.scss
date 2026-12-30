@@ -41,6 +41,9 @@
 	--checkbox-unchecked-color: #555 !important;
 	color: #555 !important;
 }
+.able-copy {
+	user-select: text !important;
+}
 @font-face {
 	font-family: 'ATK';
 	src: url('/font/AtkDef.ttf');

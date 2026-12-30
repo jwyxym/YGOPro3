@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref = 'info'
-		class = 'no-scrollbar info ygopro3__card__info'
+		class = 'no-scrollbar info able-copy ygopro3__card__info'
 		:style = "{ '--width' : `${width}px`, '--height' : `${height}px`, '--color' : page.card.orgin ? 'orange' : 'white' }"
 	>
 		<div>

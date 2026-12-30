@@ -16,6 +16,7 @@
 			<div v-else-if = 'page._select === 2'>
 				<Code
 					v-if = 'page.code.value !== undefined'
+					class = 'able-copy'
 					v-model = 'page.code.value'
 					:readonly = 'true'
 				/>
@@ -30,7 +31,7 @@
 					:max-tilt = '12'
 				/>
 			</div>
-			<div v-else class = 'card-info no-scrollbar'>
+			<div v-else class = 'card-info no-scrollbar able-copy'>
 				<div class = 'card-info__header'>
 					<span class = 'card_name'>{{ props.card.name }}</span>
 					<span>{{ props.card.id }}</span>
